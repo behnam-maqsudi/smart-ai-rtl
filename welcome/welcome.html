@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome to Smart AI RTL</title>
+  <link rel="stylesheet" href="welcome.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-top">
+        <div class="brand">
+          <div class="logo">AI</div>
+          <div>
+            <h1 id="wTitle">به Smart AI RTL خوش آمدید</h1>
+            <p id="wSubtitle">راست‌چین هوشمند فارسی، عربی و RTL برای تمام هوش مصنوعی‌ها و وب‌سایت‌ها</p>
+          </div>
+        </div>
+        <div class="lang-pills">
+          <button type="button" class="pill-btn active" data-lang="fa">فارسی</button>
+          <button type="button" class="pill-btn" data-lang="ar">العربية</button>
+          <button type="button" class="pill-btn" data-lang="en">English</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="features-grid">
+      <div class="feature-card">
+        <div class="icon">✨</div>
+        <h3 id="f1Title">تشخیص هوشمند جملات ترکیبی</h3>
+        <p id="f1Desc">هر خط یا پاراگراف دارای متن فارسی/عربی به‌صورت خودکار راست‌چین می‌شود، در حالی که کدها، فرمول‌های ریاضی و متون تماماً انگلیسی چپ‌چین می‌مانند.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">⌨️</div>
+        <h3 id="f2Title">میانبر سریع و منوی کلیک راست</h3>
+        <p id="f2Desc">در هر سایتی کافی است کلیدهای Alt + Shift + R را بزنید یا کلیک راست کنید تا حالت RTL برای آن سایت تغییر کند.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">➕</div>
+        <h3 id="f3Title">افزودن هر سایت با یک کلیک</h3>
+        <p id="f3Desc">اگر وارد سایت جدیدی شدید که در لیست نیست، اکستنشن متن فارسی/عربی را تشخیص می‌دهد و با یک کلیک همان سایت را به لیست اضافه می‌کند.</p>
+      </div>
+    </section>
+
+    <section class="sandbox-card">
+      <h2 id="sbTitle">تست زنده همین الان (کادر ترکیبی فارسی/عربی و انگلیسی)</h2>
+      <p id="sbHint" class="hint">در کادر زیر تایپ کنید و Enter بزنید؛ خط‌های انگلیسی چپ‌چین و خط‌های دارای فارسی یا عربی بلافاصله راست‌چین می‌شوند:</p>
+      <div id="sandboxEditor" class="sandbox-editor" contenteditable="true" dir="auto">
+        <p>سلام! این یک خط آزمایشی با کد <code>GET /api/v1/users</code> است.</p>
+        <p>This pure English line stays neatly left-aligned.</p>
+        <p>مرحباً! يدعم النص العربي والفارسي تلقائياً مع الحفاظ على الكود.</p>
+      </div>
+      <div class="privacy-pill" id="privacyNote">
+        🔒 حریم خصوصی ۱۰۰٪: بدون ردیابی، بدون تبلیغات و بدون ارسال هیچ داده‌ای به بیرون.
+      </div>
+    </section>
+  </div>
+  <script src="welcome.js"></script>
+</body>
+</html>

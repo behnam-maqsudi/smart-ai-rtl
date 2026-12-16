@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart AI RTL</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body data-theme="dark">
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-brand">
+        <div class="brand-logo">AI</div>
+        <span class="brand-title" data-i18n="appName">AI RTL (راست‌چین هوشمند)</span>
+        <span class="version-badge" data-i18n="version">نسخه 1.1.0</span>
+      </div>
+      <div class="header-actions">
+        <button id="reportBtn" class="icon-pill-btn" type="button" data-i18n="reportBug">گزارش مشکل</button>
+        <button id="aboutBtn" class="icon-pill-btn" type="button" data-i18n="aboutTitle">درباره</button>
+        <button id="langBtn" class="icon-pill-btn" type="button" title="Language">
+          <span id="langLabel">فارسی</span>
+        </button>
+        <button id="themeBtn" class="icon-btn" type="button" title="Theme">
+          <span id="themeIcon">☀️</span>
+        </button>
+        <label class="switch master-switch" title="Enable/Disable">
+          <input type="checkbox" id="masterToggle" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </header>
+
+    <!-- Disabled Banner -->
+    <div id="disabledBanner" class="disabled-banner hidden" data-i18n="extensionDisabled">
+      اکستنشن موقتاً غیرفعال است
+    </div>
+
+    <!-- Main 2-column content -->
+    <main class="main-grid">
+      <!-- Left Column: Settings -->
+      <section class="settings-col">
+        <div class="card">
+          <div class="card-title" data-i18n="quickSettings">تنظیمات سریع (عمومی)</div>
+
+          <div class="control-row">
+            <label for="algorithmSelect" data-i18n="algorithm">الگوریتم تشخیص</label>
+            <select id="algorithmSelect" class="select-input">
+              <option value="smart" data-i18n="algorithmSmart">تحلیل پیشرفته یکپارچه</option>
+              <option value="auto" data-i18n="algorithmAuto">خودکار مرورگر (dir="auto")</option>
+              <option value="full" data-i18n="algorithmFull">راست‌چین کامل صفحه</option>
+            </select>
+          </div>
+
+          <div class="control-row switch-row">
+            <label for="autoDetectAllToggle" data-i18n="autoDetectAllSites">هوشمند خودکار روی کل وب (همه سایت‌ها)</label>
+            <label class="switch">
+              <input type="checkbox" id="autoDetectAllToggle" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="control-row switch-row">
+            <label for="reverseArrowsToggle" data-i18n="reverseArrows">برعکس کردن فلش‌ها در متن راست‌چین</label>
+            <label class="switch">
+              <input type="checkbox" id="reverseArrowsToggle" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="control-row switch-row">
+            <label for="protectCodeToggle" data-i18n="protectCode">محافظت از باکس کدها (چپ‌چین ماندن کد)</label>
+            <label class="switch">
+              <input type="checkbox" id="protectCodeToggle" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="control-row">
+            <label for="fontSelect" data-i18n="font">فونت RTL</label>
+            <select id="fontSelect" class="select-input">
+              <option value="vazirmatn" data-i18n="fontVazirmatn">وزیرمتن (پیشنهادی - داخلی)</option>
+              <option value="system-persian" data-i18n="fontSystem">فونت سیستم (SF Arabic / Segoe UI)</option>
+              <option value="tahoma" data-i18n="fontTahoma">تاهوما (Tahoma)</option>
+              <option value="inherit" data-i18n="fontInherit">فونت پیش‌فرض سایت</option>
+            </select>
+          </div>
+
+          <div class="control-row range-row">
+            <div class="range-header">
+              <label for="fontSizeRange" data-i18n="fontSize">اندازه فونت</label>
+              <span id="fontSizeValue" class="range-value">100%</span>
+            </div>
+            <input type="range" id="fontSizeRange" min="85" max="130" step="5" value="100" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="control-row">
+            <label for="themeSelect" data-i18n="theme">تم منو اکستنشن</label>
+            <select id="themeSelect" class="select-input">
+              <option value="dark" data-i18n="themeDark">تاریک</option>
+              <option value="light" data-i18n="themeLight">روشن</option>
+            </select>
+          </div>
+
+          <div class="control-row switch-row">
+            <label for="pinCurrentToggle" data-i18n="showCurrentFirst">نمایش سایت باز در بالای لیست</label>
+            <label class="switch">
+              <input type="checkbox" id="pinCurrentToggle" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: 1-Click Add Current Site & Unified Sites List -->
+      <section class="sites-col">
+        <!-- Shown cleanly only when active tab is not yet in the list -->
+        <div id="addSiteCard" class="card add-site-card hidden">
+          <div class="add-site-header">
+            <span class="add-site-title" data-i18n="addCurrentSiteTitle">سایت فعلی در لیست نیست</span>
+            <span id="currentHostBadge" class="host-badge">---</span>
+          </div>
+          <p id="rtlDetectedBadge" class="rtl-detected-hint hidden" data-i18n="rtlDetectedHint">
+            متن فارسی یا عربی در این صفحه تشخیص داده شد
+          </p>
+          <button id="addCurrentSiteBtn" type="button" class="add-site-btn">
+            <span>+</span>
+            <span data-i18n="addCurrentSiteBtn">افزودن به لیست راست‌چین هوشمند</span>
+          </button>
+        </div>
+
+        <!-- Supported Sites List -->
+        <div class="sites-section">
+          <div class="sites-header">
+            <div class="sites-title" data-i18n="supportedSites">سایت‌های پشتیبانی‌شده با راست‌چین هوشمند</div>
+            <div class="sites-stats">
+              <span data-i18n="totalCount">تعداد کل:</span> <strong id="totalCount">0</strong>
+              <span class="sep">|</span>
+              <span data-i18n="activeCount">تعداد فعال:</span> <strong id="activeCount">0</strong>
+            </div>
+          </div>
+
+          <div class="search-box">
+            <input type="search" id="siteSearch" data-i18n-placeholder="searchPlaceholder" placeholder="جستجوی سایت (مثلاً ChatGPT, Claude...)" />
+          </div>
+
+          <div id="sitesList" class="sites-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modal Overlay (Per-Site Config / Bug Report / About) -->
+    <div id="modalBackdrop" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <strong id="modalTitle">---</strong>
+          <button id="modalCloseBtn" type="button" class="icon-btn">✕</button>
+        </div>
+
+        <!-- Per-site Settings View -->
+        <div id="siteConfigModalBody" class="modal-body hidden">
+          <div class="control-row">
+            <label for="siteAlgoSelect" data-i18n="algorithm">الگوریتم تشخیص</label>
+            <select id="siteAlgoSelect" class="select-input">
+              <option value="" data-i18n="useGlobalDefault">استفاده از تنظیم پیش‌فرض عمومی</option>
+              <option value="smart" data-i18n="algorithmSmart">تحلیل پیشرفته یکپارچه</option>
+              <option value="auto" data-i18n="algorithmAuto">خودکار مرورگر (dir="auto")</option>
+              <option value="full" data-i18n="algorithmFull">راست‌چین کامل صفحه</option>
+            </select>
+          </div>
+          <div class="control-row">
+            <label for="siteFontSelect" data-i18n="font">فونت RTL</label>
+            <select id="siteFontSelect" class="select-input">
+              <option value="" data-i18n="useGlobalDefault">استفاده از تنظیم پیش‌فرض عمومی</option>
+              <option value="vazirmatn" data-i18n="fontVazirmatn">وزیرمتن (پیشنهادی - داخلی)</option>
+              <option value="system-persian" data-i18n="fontSystem">فونت سیستم (SF Arabic / Segoe UI)</option>
+              <option value="tahoma" data-i18n="fontTahoma">تاهوما (Tahoma)</option>
+              <option value="inherit" data-i18n="fontInherit">فونت پیش‌فرض سایت</option>
+            </select>
+          </div>
+          <div class="control-row">
+            <div class="range-header">
+              <label for="siteFontSizeRange" data-i18n="fontSize">اندازه فونت</label>
+              <span id="siteFontSizeVal" class="range-value">---</span>
+            </div>
+            <input type="range" id="siteFontSizeRange" min="85" max="130" step="5" value="100" />
+          </div>
+          <button id="resetSiteConfigBtn" type="button" class="secondary-btn" data-i18n="resetSiteSettings">بازنشانی به پیش‌فرض</button>
+        </div>
+
+        <!-- Safe Bug Report View -->
+        <div id="reportModalBody" class="modal-body hidden">
+          <p class="modal-note" data-i18n="reportPanelDesc"></p>
+          <textarea id="diagnosticsBox" class="diag-box" rows="5" readonly></textarea>
+          <div id="previewWrapper" class="preview-wrap hidden">
+            <img id="previewImg" alt="Tab Preview" />
+          </div>
+          <div class="modal-actions">
+            <button id="capturePreviewBtn" type="button" class="action-btn" data-i18n="capturePreview">گرفتن اسکرین‌شات پیش‌نمایش</button>
+            <button id="copyDiagBtn" type="button" class="secondary-btn" data-i18n="copyDiagnostics">کپی مشخصات فنی</button>
+          </div>
+        </div>
+
+        <!-- About View -->
+        <div id="aboutModalBody" class="modal-body hidden">
+          <div class="privacy-badge" data-i18n="aboutPrivacyNote"></div>
+          <button id="openWelcomeBtn" type="button" class="action-btn" data-i18n="openWelcomeGuide">باز کردن راهنما و تست زنده</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../shared/sites.js"></script>
+  <script src="../shared/i18n.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

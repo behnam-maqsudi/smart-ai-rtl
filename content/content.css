@@ -1,0 +1,149 @@
+:root {
+  --ai-rtl-font: "Vazirmatn", system-ui, -apple-system, "Segoe UI", "Tahoma", sans-serif;
+}
+
+/* Smart / Per-element RTL */
+[data-ai-rtl="rtl"] {
+  direction: rtl !important;
+  text-align: right !important;
+  unicode-bidi: isolate !important;
+}
+
+[data-ai-rtl="ltr"] {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: isolate !important;
+}
+
+/* Font & Size Application on RTL elements */
+html[data-ai-rtl-custom-font="true"] [data-ai-rtl="rtl"],
+html[data-ai-rtl-full="true"] body {
+  font-family: var(--ai-rtl-font) !important;
+}
+
+/* Apply font scaling ONLY on the outermost RTL element (never compound on nested elements) and keep nav/sidebar rows at native size */
+html[data-ai-rtl-font-scale="true"] [data-ai-rtl="rtl"]:not([data-ai-rtl="rtl"] [data-ai-rtl="rtl"]):not(nav [data-ai-rtl="rtl"]):not(aside [data-ai-rtl="rtl"]) {
+  font-size: var(--ai-rtl-font-size, 100%) !important;
+  line-height: 1.75 !important;
+}
+
+/* Multi-line mixed block line wrappers */
+.ai-rtl-line {
+  display: block;
+}
+
+.ai-rtl-line[data-ai-rtl="rtl"] {
+  direction: rtl !important;
+  text-align: right !important;
+  unicode-bidi: isolate !important;
+}
+
+.ai-rtl-line[data-ai-rtl="ltr"] {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: isolate !important;
+}
+
+/* Lists & Blockquotes inside RTL (exclude nav/aside sidebar lists) */
+ul:not(nav ul):not(aside ul):has(> li[data-ai-rtl="rtl"]),
+ol:not(nav ol):not(aside ol):has(> li[data-ai-rtl="rtl"]),
+[data-ai-rtl="rtl"] ul:not(nav ul):not(aside ul),
+[data-ai-rtl="rtl"] ol:not(nav ol):not(aside ol),
+ul[data-ai-rtl="rtl"]:not(nav ul):not(aside ul),
+ol[data-ai-rtl="rtl"]:not(nav ol):not(aside ol) {
+  direction: rtl !important;
+  text-align: right !important;
+  padding-inline-start: 1.6em !important;
+  padding-inline-end: 0 !important;
+}
+
+/* Mixed RTL + LTR list items need padding on both sides so neither bullet is clipped */
+ul:not(nav ul):not(aside ul):has(> li[data-ai-rtl="rtl"]):has(> li[data-ai-rtl="ltr"]),
+ol:not(nav ol):not(aside ol):has(> li[data-ai-rtl="rtl"]):has(> li[data-ai-rtl="ltr"]) {
+  padding-inline: 1.6em !important;
+}
+
+blockquote:has([data-ai-rtl="rtl"]),
+[data-ai-rtl="rtl"] blockquote,
+blockquote[data-ai-rtl="rtl"] {
+  direction: rtl !important;
+  text-align: right !important;
+  padding-inline-start: 1em !important;
+  padding-inline-end: 0 !important;
+}
+
+blockquote[data-ai-rtl-add-border="true"] {
+  border-left: none !important;
+  border-inline-start: 3px solid currentColor !important;
+}
+
+/* Tables inside RTL */
+table:has([data-ai-rtl="rtl"]),
+[data-ai-rtl="rtl"] table,
+table[data-ai-rtl="rtl"] {
+  direction: rtl !important;
+}
+
+[data-ai-rtl="rtl"] th,
+[data-ai-rtl="rtl"] td,
+th[data-ai-rtl="rtl"],
+td[data-ai-rtl="rtl"] {
+  text-align: right !important;
+}
+
+/* Inputs & Textareas */
+textarea[data-ai-rtl="rtl"] {
+  direction: rtl !important;
+  text-align: start !important;
+  unicode-bidi: plaintext !important;
+}
+
+input[data-ai-rtl="rtl"],
+[contenteditable="true"][data-ai-rtl="rtl"] {
+  direction: rtl !important;
+  text-align: right !important;
+  unicode-bidi: isolate !important;
+}
+
+/* Full Page RTL Override */
+html[data-ai-rtl-full="true"] {
+  direction: rtl !important;
+}
+
+html[data-ai-rtl-full="true"] body {
+  direction: rtl !important;
+  text-align: right;
+}
+
+/* Full Page LTR Override */
+html[data-ai-rtl-force-ltr="true"],
+html[data-ai-rtl-force-ltr="true"] body {
+  direction: ltr !important;
+  text-align: left;
+}
+
+/* Protect Code Blocks (Always LTR) */
+html[data-ai-rtl-protect-code="true"] pre,
+html[data-ai-rtl-protect-code="true"] pre *,
+html[data-ai-rtl-protect-code="true"] code-block,
+html[data-ai-rtl-protect-code="true"] code-block *,
+html[data-ai-rtl-protect-code="true"] [data-code-block="true"],
+html[data-ai-rtl-protect-code="true"] [data-code-block="true"] *,
+html[data-ai-rtl-protect-code="true"] .code-block,
+html[data-ai-rtl-protect-code="true"] .highlight,
+html[data-ai-rtl-protect-code="true"] .cm-editor,
+html[data-ai-rtl-protect-code="true"] .monaco-editor,
+html[data-ai-rtl-protect-code="true"] [data-d-component="math"],
+html[data-ai-rtl-protect-code="true"] .katex,
+html[data-ai-rtl-protect-code="true"] .MathJax {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: isolate !important;
+}
+
+/* Inline code inside RTL text */
+html[data-ai-rtl-protect-code="true"] [data-ai-rtl="rtl"] code:not(pre code),
+html[data-ai-rtl-full="true"][data-ai-rtl-protect-code="true"] code:not(pre code) {
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+}

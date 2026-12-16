@@ -1,0 +1,8 @@
+{
+  "extName": {
+    "message": "Smart AI RTL — Persian, Arabic & RTL Fixer"
+  },
+  "extDescription": {
+    "message": "Smart automatic RTL layout for ChatGPT, Claude, Gemini, DeepSeek & any website while keeping code blocks and math LTR."
+  }
+}
