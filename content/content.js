@@ -1,7 +1,8 @@
 (function () {
   'use strict';
 
-  const api = typeof browser !== 'undefined' ? browser : chrome;
+  const { getNamespace, callAsync } = globalThis.AI_RTL_API;
+  const api = getNamespace();
   const config = globalThis.AI_RTL_CONFIG || {
     DEFAULT_SETTINGS: {
       enabled: true,
@@ -90,11 +91,6 @@
       html.style.setProperty('--ai-rtl-font-size', `${effective.fontSize}%`);
     }
 
-    if (mode === 'force-ltr') {
-      html.setAttribute('data-ai-rtl-force-ltr', 'true');
-      return;
-    }
-
     if (mode === 'full') {
       html.setAttribute('data-ai-rtl-full', 'true');
       if (currentSettings.reverseArrows && document.body) {
@@ -122,6 +118,15 @@
     engine.handleInput(e.target);
   }
 
+  async function loadAndApplySettings() {
+    try {
+      const items = await callAsync(api.storage.local, 'get', config.DEFAULT_SETTINGS);
+      applySettings(items || config.DEFAULT_SETTINGS);
+    } catch (_) {
+      applySettings(config.DEFAULT_SETTINGS);
+    }
+  }
+
   function init() {
     document.addEventListener('input', handleInputEvent, true);
 
@@ -134,16 +139,14 @@
       });
     }
 
-    api.storage.local.get(config.DEFAULT_SETTINGS, (items) => {
-      applySettings(items || config.DEFAULT_SETTINGS);
-    });
+    loadAndApplySettings();
 
-    api.storage.onChanged.addListener((changes, area) => {
-      if (area !== 'local') return;
-      api.storage.local.get(config.DEFAULT_SETTINGS, (items) => {
-        applySettings(items || config.DEFAULT_SETTINGS);
+    if (api.storage && api.storage.onChanged) {
+      api.storage.onChanged.addListener((_changes, area) => {
+        if (area !== 'local') return;
+        loadAndApplySettings();
       });
-    });
+    }
   }
 
   init();

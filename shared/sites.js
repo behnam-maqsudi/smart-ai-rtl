@@ -315,28 +315,119 @@
     }
   ];
 
+  function normalizeHostname(host) {
+    return String(host || '')
+      .toLowerCase()
+      .replace(/^www\./, '')
+      .split('/')[0]
+      .trim();
+  }
+
   function getAllSites(customSites) {
     const custom = Array.isArray(customSites) ? customSites : [];
     return [...custom, ...SUPPORTED_SITES];
   }
 
-  function matchSiteByHostname(hostname, customSites) {
-    if (!hostname) return null;
-    const cleanHost = hostname.toLowerCase().replace(/^www\./, '');
+  function matchFromList(hostname, list) {
+    const cleanHost = normalizeHostname(hostname);
+    if (!cleanHost) return null;
     return (
-      getAllSites(customSites).find((site) =>
+      list.find((site) =>
         (site.hosts || []).some((h) => {
-          const cleanTarget = h.toLowerCase().replace(/^www\./, '').split('/')[0];
-          return cleanHost === cleanTarget || cleanHost.endsWith('.' + cleanTarget);
+          const cleanTarget = normalizeHostname(h);
+          return cleanTarget && (cleanHost === cleanTarget || cleanHost.endsWith('.' + cleanTarget));
         })
       ) || null
     );
   }
 
+  function matchSiteByHostname(hostname, customSites) {
+    return matchFromList(hostname, getAllSites(customSites));
+  }
+
+  /**
+   * Migrate stored settings across extension updates:
+   * - Merges new DEFAULT_SETTINGS keys without clobbering user preferences
+   * - Deduplicates customSites and promotes any custom site now covered by SUPPORTED_SITES,
+   *   carrying over the user's siteStates and siteConfigs to the official site ID.
+   */
+  function migrateSettings(existing) {
+    const raw = existing && typeof existing === 'object' ? existing : {};
+    const merged = { ...DEFAULT_SETTINGS, ...raw };
+
+    const nextStates =
+      raw.siteStates && typeof raw.siteStates === 'object' && !Array.isArray(raw.siteStates)
+        ? { ...raw.siteStates }
+        : {};
+    const nextConfigs =
+      raw.siteConfigs && typeof raw.siteConfigs === 'object' && !Array.isArray(raw.siteConfigs)
+        ? { ...raw.siteConfigs }
+        : {};
+
+    const rawCustom = Array.isArray(raw.customSites) ? raw.customSites : [];
+    const seenCustomHosts = new Set();
+    const nextCustom = [];
+
+    for (const site of rawCustom) {
+      if (!site || typeof site !== 'object') continue;
+      const hosts = Array.isArray(site.hosts) ? site.hosts.map(normalizeHostname).filter(Boolean) : [];
+      if (hosts.length === 0) continue;
+
+      const primaryHost = hosts[0];
+      const official = matchFromList(primaryHost, SUPPORTED_SITES);
+      if (official) {
+        if (
+          Object.prototype.hasOwnProperty.call(nextStates, site.id) &&
+          !Object.prototype.hasOwnProperty.call(nextStates, official.id)
+        ) {
+          nextStates[official.id] = Boolean(nextStates[site.id]);
+        }
+        delete nextStates[site.id];
+
+        if (
+          nextConfigs[site.id] &&
+          typeof nextConfigs[site.id] === 'object' &&
+          !nextConfigs[official.id]
+        ) {
+          nextConfigs[official.id] = { ...nextConfigs[site.id] };
+        }
+        delete nextConfigs[site.id];
+        continue;
+      }
+
+      if (seenCustomHosts.has(primaryHost)) {
+        delete nextStates[site.id];
+        delete nextConfigs[site.id];
+        continue;
+      }
+      seenCustomHosts.add(primaryHost);
+
+      nextCustom.push({
+        id: site.id || `custom-${primaryHost}`,
+        name: site.name || primaryHost,
+        category: 'custom',
+        url: site.url || `https://${primaryHost}`,
+        hosts,
+        defaultEnabled: site.defaultEnabled !== undefined ? Boolean(site.defaultEnabled) : true
+      });
+    }
+
+    if (!['smart', 'auto', 'full'].includes(merged.algorithm)) {
+      merged.algorithm = DEFAULT_SETTINGS.algorithm;
+    }
+
+    merged.siteStates = nextStates;
+    merged.siteConfigs = nextConfigs;
+    merged.customSites = nextCustom;
+    return merged;
+  }
+
   root.AI_RTL_CONFIG = {
     DEFAULT_SETTINGS,
     SUPPORTED_SITES,
+    normalizeHostname,
     getAllSites,
-    matchSiteByHostname
+    matchSiteByHostname,
+    migrateSettings
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

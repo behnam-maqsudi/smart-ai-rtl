@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "__MSG_extDescription__",
   "default_locale": "en",
   "browser_specific_settings": {
@@ -44,6 +44,7 @@
   },
   "background": {
     "scripts": [
+      "shared/api.js",
       "shared/sites.js",
       "background/background.js"
     ],
@@ -53,6 +54,7 @@
     {
       "matches": ["<all_urls>"],
       "js": [
+        "shared/api.js",
         "shared/sites.js",
         "core/detector.js",
         "core/font-loader.js",

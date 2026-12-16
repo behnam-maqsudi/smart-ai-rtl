@@ -1,31 +1,54 @@
 (function () {
   'use strict';
 
-  const api = typeof browser !== 'undefined' ? browser : chrome;
-  const { DEFAULT_SETTINGS, matchSiteByHostname } = globalThis.AI_RTL_CONFIG;
+  const {
+    getNamespace,
+    hasNativeBrowserNamespace,
+    callAsync,
+    getRuntimeURL
+  } = globalThis.AI_RTL_API;
+  const api = getNamespace();
+  const { DEFAULT_SETTINGS, matchSiteByHostname, migrateSettings } = globalThis.AI_RTL_CONFIG;
 
-  function parseHttpHostname(urlString) {
-    if (!urlString) return '';
+  function parseHttpUrl(urlString) {
+    if (!urlString) return { hostname: '', origin: '' };
     try {
       const url = new URL(urlString);
-      if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
-      return url.hostname.toLowerCase();
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+        return { hostname: '', origin: '' };
+      }
+      return {
+        hostname: url.hostname.toLowerCase(),
+        origin: url.origin
+      };
     } catch (_) {
-      return '';
+      return { hostname: '', origin: '' };
     }
   }
 
-  function updateBadgeForTab(tabId, urlString) {
-    const hostname = parseHttpHostname(urlString);
+  async function setBadgeSafe(tabId, text, color) {
+    if (!api.action || !api.action.setBadgeText || !Number.isInteger(tabId)) return;
+    try {
+      await callAsync(api.action, 'setBadgeText', { tabId, text });
+      if (color && api.action.setBadgeBackgroundColor) {
+        await callAsync(api.action, 'setBadgeBackgroundColor', { tabId, color });
+      }
+    } catch (_) {
+      // Ignore closed tabs or environments (e.g. mobile browsers) without badge APIs
+    }
+  }
+
+  async function updateBadgeForTab(tabId, urlString) {
+    const { hostname } = parseHttpUrl(urlString);
     if (!hostname) {
-      api.action.setBadgeText({ tabId, text: '' });
+      await setBadgeSafe(tabId, '');
       return;
     }
 
-    api.storage.local.get(DEFAULT_SETTINGS, (settings) => {
-      if (!settings || !settings.enabled) {
-        api.action.setBadgeText({ tabId, text: 'OFF' });
-        api.action.setBadgeBackgroundColor({ tabId, color: '#64748b' });
+    try {
+      const settings = (await callAsync(api.storage.local, 'get', DEFAULT_SETTINGS)) || DEFAULT_SETTINGS;
+      if (!settings.enabled) {
+        await setBadgeSafe(tabId, 'OFF', '#64748b');
         return;
       }
 
@@ -41,19 +64,17 @@
         active = true;
       }
 
-      api.action.setBadgeText({ tabId, text: active ? 'RTL' : '' });
-      if (active) {
-        api.action.setBadgeBackgroundColor({ tabId, color: '#00c4cc' });
-      }
-    });
+      await setBadgeSafe(tabId, active ? 'RTL' : '', active ? '#00c4cc' : '');
+    } catch (_) {}
   }
 
-  function toggleRtlForTab(tab) {
+  async function toggleRtlForTab(tab) {
     if (!tab || !tab.url) return;
-    const hostname = parseHttpHostname(tab.url);
+    const { hostname, origin } = parseHttpUrl(tab.url);
     if (!hostname) return;
 
-    api.storage.local.get(DEFAULT_SETTINGS, (settings) => {
+    try {
+      const settings = (await callAsync(api.storage.local, 'get', DEFAULT_SETTINGS)) || DEFAULT_SETTINGS;
       const site = matchSiteByHostname(hostname, settings.customSites);
       const nextStates = { ...(settings.siteStates || {}) };
 
@@ -62,48 +83,61 @@
           ? Boolean(nextStates[site.id])
           : Boolean(site.defaultEnabled);
         nextStates[site.id] = !currentlyEnabled;
-        api.storage.local.set({ siteStates: nextStates });
+        await callAsync(api.storage.local, 'set', { siteStates: nextStates });
       } else {
         const cleanHost = hostname.replace(/^www\./, '');
         const newSite = {
           id: `custom-${cleanHost}`,
           name: cleanHost,
           category: 'custom',
-          url: `https://${hostname}`,
+          url: origin || `https://${hostname}`,
           hosts: [cleanHost],
           defaultEnabled: true
         };
-        const nextCustom = [...(settings.customSites || []), newSite];
+        const nextCustom = [newSite, ...(settings.customSites || [])];
         nextStates[newSite.id] = true;
-        api.storage.local.set({ customSites: nextCustom, siteStates: nextStates });
+        await callAsync(api.storage.local, 'set', {
+          customSites: nextCustom,
+          siteStates: nextStates
+        });
       }
-    });
+    } catch (_) {}
   }
 
-  function setupContextMenus() {
+  async function setupContextMenus() {
     if (!api.contextMenus) return;
+    const menuProps = {
+      id: 'ai-rtl-toggle-site',
+      title: 'Smart AI RTL: Add / Toggle this site (Alt+Shift+R)',
+      contexts: ['page', 'editable', 'selection']
+    };
+
     try {
-      api.contextMenus.removeAll(() => {
-        api.contextMenus.create({
-          id: 'ai-rtl-toggle-site',
-          title: 'Smart AI RTL: Add / Toggle this site (Alt+Shift+R)',
-          contexts: ['page', 'editable', 'selection']
+      await callAsync(api.contextMenus, 'removeAll');
+      if (hasNativeBrowserNamespace()) {
+        api.contextMenus.create(menuProps);
+      } else {
+        api.contextMenus.create(menuProps, () => {
+          void (api.runtime && api.runtime.lastError);
         });
-      });
+      }
     } catch (_) {
-      // Ignore duplicate creation errors
+      // Ignore duplicate creation or unsupported mobile errors
     }
   }
 
-  api.runtime.onInstalled.addListener((details) => {
-    api.storage.local.get(DEFAULT_SETTINGS, (existing) => {
-      api.storage.local.set({ ...DEFAULT_SETTINGS, ...existing });
-    });
-    setupContextMenus();
+  api.runtime.onInstalled.addListener(async (details) => {
+    try {
+      const existing = await callAsync(api.storage.local, 'get', null);
+      const migrated = migrateSettings(existing);
+      await callAsync(api.storage.local, 'set', migrated);
+    } catch (_) {}
 
-    if (details && details.reason === 'install' && api.tabs && api.runtime && api.runtime.getURL) {
+    await setupContextMenus();
+
+    if (details && details.reason === 'install' && api.tabs) {
       try {
-        api.tabs.create({ url: api.runtime.getURL('welcome/welcome.html') });
+        await callAsync(api.tabs, 'create', { url: getRuntimeURL('welcome/welcome.html') });
       } catch (_) {}
     }
   });
@@ -118,36 +152,39 @@
   }
 
   if (api.commands && api.commands.onCommand) {
-    api.commands.onCommand.addListener((command) => {
+    api.commands.onCommand.addListener(async (command) => {
       if (command !== 'toggle-site-rtl') return;
-      api.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      try {
+        const tabs = await callAsync(api.tabs, 'query', { active: true, currentWindow: true });
         if (tabs && tabs[0]) {
-          toggleRtlForTab(tabs[0]);
+          await toggleRtlForTab(tabs[0]);
         }
-      });
+      } catch (_) {}
     });
   }
 
   api.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
     if (changeInfo.status === 'complete' || changeInfo.url) {
-      updateBadgeForTab(tabId, tab.url);
+      updateBadgeForTab(tabId, tab && tab.url);
     }
   });
 
-  api.tabs.onActivated.addListener(({ tabId }) => {
-    api.tabs.get(tabId, (tab) => {
+  api.tabs.onActivated.addListener(async ({ tabId }) => {
+    try {
+      const tab = await callAsync(api.tabs, 'get', tabId);
       if (tab && tab.url) {
-        updateBadgeForTab(tabId, tab.url);
+        await updateBadgeForTab(tabId, tab.url);
       }
-    });
+    } catch (_) {}
   });
 
-  api.storage.onChanged.addListener((changes, area) => {
+  api.storage.onChanged.addListener(async (_changes, area) => {
     if (area !== 'local') return;
-    api.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+    try {
+      const tabs = await callAsync(api.tabs, 'query', { active: true, currentWindow: true });
       if (tabs && tabs[0]) {
-        updateBadgeForTab(tabs[0].id, tabs[0].url);
+        await updateBadgeForTab(tabs[0].id, tabs[0].url);
       }
-    });
+    } catch (_) {}
   });
 })();

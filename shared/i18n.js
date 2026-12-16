@@ -4,7 +4,7 @@
   const TRANSLATIONS = {
     fa: {
       appName: 'AI RTL (راست‌چین هوشمند)',
-      version: 'نسخه 1.1.0',
+      versionPrefix: 'نسخه ',
       reportBug: 'گزارش مشکل',
       aboutTitle: 'درباره و امتیاز',
       quickSettings: 'تنظیمات سریع (عمومی)',
@@ -52,7 +52,7 @@
     },
     ar: {
       appName: 'AI RTL (محاذاة ذكية)',
-      version: 'الإصدار 1.1.0',
+      versionPrefix: 'الإصدار ',
       reportBug: 'الإبلاغ عن مشكلة',
       aboutTitle: 'حول الإضافة',
       quickSettings: 'الإعدادات السريعة (عام)',
@@ -100,7 +100,7 @@
     },
     en: {
       appName: 'Smart AI RTL',
-      version: 'v1.1.0',
+      versionPrefix: 'v',
       reportBug: 'Report Issue',
       aboutTitle: 'About & Rate',
       quickSettings: 'Quick Settings (Global)',

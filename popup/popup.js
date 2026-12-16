@@ -1,7 +1,8 @@
 (function () {
   'use strict';
 
-  const api = typeof browser !== 'undefined' ? browser : chrome;
+  const { getNamespace, callAsync, getManifestVersion, getRuntimeURL } = globalThis.AI_RTL_API;
+  const api = getNamespace();
   const { DEFAULT_SETTINGS, getAllSites, matchSiteByHostname } = globalThis.AI_RTL_CONFIG;
   const I18N = globalThis.AI_RTL_I18N;
   const LANG_ORDER = ['fa', 'ar', 'en'];
@@ -16,6 +17,7 @@
 
   const els = {
     masterToggle: document.getElementById('masterToggle'),
+    versionBadge: document.getElementById('versionBadge'),
     disabledBanner: document.getElementById('disabledBanner'),
     reportBtn: document.getElementById('reportBtn'),
     aboutBtn: document.getElementById('aboutBtn'),
@@ -65,7 +67,7 @@
 
   function saveSettings(patch) {
     settings = { ...settings, ...patch };
-    api.storage.local.set(settings);
+    callAsync(api.storage.local, 'set', settings).catch(() => {});
   }
 
   function applyLocalization() {
@@ -85,6 +87,9 @@
     });
 
     els.langLabel.textContent = dict.langLabel;
+    if (els.versionBadge) {
+      els.versionBadge.textContent = `${dict.versionPrefix || 'v'}${getManifestVersion()}`;
+    }
   }
 
   function applyTheme() {
@@ -137,10 +142,9 @@
 
   function openReportModal() {
     const dict = I18N[getLang()];
-    const manifest = api.runtime && api.runtime.getManifest ? api.runtime.getManifest() : { version: '1.1.0' };
     els.modalTitle.textContent = dict.reportBug;
     els.diagnosticsBox.value = [
-      `Extension: Smart AI RTL v${manifest.version}`,
+      `Extension: Smart AI RTL v${getManifestVersion()}`,
       `Host: ${currentHostname || 'N/A'}`,
       `Algorithm: ${settings.algorithm}`,
       `AutoAnywhere: ${Boolean(settings.autoDetectAllSites)}`,
@@ -436,14 +440,15 @@
       closeModal();
     });
 
-    els.capturePreviewBtn.addEventListener('click', () => {
+    els.capturePreviewBtn.addEventListener('click', async () => {
       if (!api.tabs || !api.tabs.captureVisibleTab) return;
-      api.tabs.captureVisibleTab(null, { format: 'png' }, (dataUrl) => {
+      try {
+        const dataUrl = await callAsync(api.tabs, 'captureVisibleTab', null, { format: 'png' });
         if (dataUrl) {
           els.previewImg.src = dataUrl;
           els.previewWrapper.classList.remove('hidden');
         }
-      });
+      } catch (_) {}
     });
 
     els.copyDiagBtn.addEventListener('click', () => {
@@ -458,17 +463,20 @@
       }
     });
 
-    els.openWelcomeBtn.addEventListener('click', () => {
-      if (api.tabs && api.runtime && api.runtime.getURL) {
-        api.tabs.create({ url: api.runtime.getURL('welcome/welcome.html') });
+    els.openWelcomeBtn.addEventListener('click', async () => {
+      if (api.tabs) {
+        try {
+          await callAsync(api.tabs, 'create', { url: getRuntimeURL('welcome/welcome.html') });
+        } catch (_) {}
       }
     });
   }
 
-  function init() {
+  async function init() {
     bindEvents();
 
-    api.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+    try {
+      const tabs = await callAsync(api.tabs, 'query', { active: true, currentWindow: true });
       if (tabs && tabs[0]) {
         currentTabId = tabs[0].id;
         if (tabs[0].url) {
@@ -483,24 +491,27 @@
           }
         }
       }
+    } catch (_) {}
 
-      api.storage.local.get(DEFAULT_SETTINGS, (items) => {
-        settings = { ...DEFAULT_SETTINGS, ...items };
-        syncUI();
+    try {
+      const items = await callAsync(api.storage.local, 'get', DEFAULT_SETTINGS);
+      settings = { ...DEFAULT_SETTINGS, ...(items || {}) };
+    } catch (_) {}
 
-        // Check if active tab already has Persian/Arabic content when not in list
-        if (currentTabId && currentHostname && !matchSiteByHostname(currentHostname, settings.customSites)) {
-          try {
-            api.tabs.sendMessage(currentTabId, { type: 'AI_RTL_CHECK_PAGE' }, (res) => {
-              if (res && res.hasRtl) {
-                pageHasRtl = true;
-                renderAddSiteCard();
-              }
-            });
-          } catch (_) {}
+    syncUI();
+
+    // Check if active tab already has Persian/Arabic content when not in list
+    if (currentTabId && currentHostname && !matchSiteByHostname(currentHostname, settings.customSites)) {
+      try {
+        const res = await callAsync(api.tabs, 'sendMessage', currentTabId, { type: 'AI_RTL_CHECK_PAGE' });
+        if (res && res.hasRtl) {
+          pageHasRtl = true;
+          renderAddSiteCard();
         }
-      });
-    });
+      } catch (_) {
+        // Ignore tabs where content script is not injected (e.g., restricted pages)
+      }
+    }
   }
 
   init();

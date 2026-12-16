@@ -33,8 +33,8 @@ Smart automatic Right-to-Left (RTL) layout and typography browser extension for 
 node scripts/build.mjs
 ```
 Outputs clean, store-ready builds in `dist/`:
-- `dist/ai-rtl-firefox-v1.1.0.zip` (Firefox AMO)
-- `dist/ai-rtl-chromium-v1.1.0.zip` (Chrome Web Store / Microsoft Edge Add-ons)
+- `dist/ai-rtl-firefox-v1.1.1.zip` (Firefox AMO)
+- `dist/ai-rtl-chromium-v1.1.1.zip` (Chrome Web Store / Microsoft Edge Add-ons)
 
 ### Load Locally in Firefox
 1. Open `about:debugging#/runtime/this-firefox`

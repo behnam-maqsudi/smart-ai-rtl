@@ -82,9 +82,13 @@
     updateSandbox();
   }
 
-  const api = typeof browser !== 'undefined' ? browser : chrome;
+  const extApi = globalThis.AI_RTL_API;
+  const api = extApi ? extApi.getNamespace() : (typeof browser !== 'undefined' ? browser : chrome);
   if (api && api.storage && api.storage.local) {
-    api.storage.local.get({ language: 'fa' }, (res) => applyLang(res.language || 'fa'));
+    const req = extApi
+      ? extApi.callAsync(api.storage.local, 'get', { language: 'fa' })
+      : Promise.resolve(api.storage.local.get({ language: 'fa' }));
+    req.then((res) => applyLang((res && res.language) || 'fa')).catch(() => applyLang('fa'));
   } else {
     applyLang('fa');
   }

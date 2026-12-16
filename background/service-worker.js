@@ -1,1 +1,1 @@
-importScripts('../shared/sites.js', 'background.js');
+importScripts('../shared/api.js', '../shared/sites.js', 'background.js');

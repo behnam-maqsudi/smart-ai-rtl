@@ -1,7 +1,8 @@
 (function (root) {
   'use strict';
 
-  const api = typeof browser !== 'undefined' ? browser : chrome;
+  const extApi = root.AI_RTL_API;
+  const api = extApi ? extApi.getNamespace() : (typeof browser !== 'undefined' ? browser : chrome);
   let vazirmatnPromise = null;
 
   /**
