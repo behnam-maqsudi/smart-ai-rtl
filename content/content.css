@@ -15,10 +15,19 @@
   unicode-bidi: isolate !important;
 }
 
+/* Keep uniform alignment inside LTR navigation sidebars while preserving RTL reading order */
+[data-ai-rtl="rtl"][data-ai-rtl-keep-align="true"] {
+  text-align: left !important;
+}
+
 /* Font & Size Application on RTL elements */
 html[data-ai-rtl-custom-font="true"] [data-ai-rtl="rtl"],
 html[data-ai-rtl-full="true"] body {
   font-family: var(--ai-rtl-font) !important;
+}
+
+html[data-ai-rtl-custom-font="true"] [data-ai-rtl="rtl"]:not([data-ai-rtl="rtl"] [data-ai-rtl="rtl"]):not(nav [data-ai-rtl="rtl"]):not(aside [data-ai-rtl="rtl"]) {
+  line-height: 1.75 !important;
 }
 
 /* Apply font scaling ONLY on the outermost RTL element (never compound on nested elements) and keep nav/sidebar rows at native size */
@@ -84,15 +93,16 @@ table[data-ai-rtl="rtl"] {
   direction: rtl !important;
 }
 
-[data-ai-rtl="rtl"] th,
-[data-ai-rtl="rtl"] td,
+[data-ai-rtl="rtl"] th:not([data-ai-rtl="ltr"]),
+[data-ai-rtl="rtl"] td:not([data-ai-rtl="ltr"]),
 th[data-ai-rtl="rtl"],
 td[data-ai-rtl="rtl"] {
   text-align: right !important;
 }
 
 /* Inputs & Textareas */
-textarea[data-ai-rtl="rtl"] {
+textarea[data-ai-rtl="rtl"],
+textarea[data-ai-rtl-has-rtl="true"] {
   direction: rtl !important;
   text-align: start !important;
   unicode-bidi: plaintext !important;
@@ -123,8 +133,8 @@ html[data-ai-rtl-force-ltr="true"] body {
 }
 
 /* Protect Code Blocks (Always LTR) */
-html[data-ai-rtl-protect-code="true"] pre,
-html[data-ai-rtl-protect-code="true"] pre *,
+html[data-ai-rtl-protect-code="true"] pre:not([data-ai-rtl-plaintext="true"]),
+html[data-ai-rtl-protect-code="true"] pre:not([data-ai-rtl-plaintext="true"]) *,
 html[data-ai-rtl-protect-code="true"] code-block,
 html[data-ai-rtl-protect-code="true"] code-block *,
 html[data-ai-rtl-protect-code="true"] [data-code-block="true"],
@@ -136,6 +146,30 @@ html[data-ai-rtl-protect-code="true"] .monaco-editor,
 html[data-ai-rtl-protect-code="true"] [data-d-component="math"],
 html[data-ai-rtl-protect-code="true"] .katex,
 html[data-ai-rtl-protect-code="true"] .MathJax {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: isolate !important;
+}
+
+/* Plaintext <pre> blocks containing RTL text: resolve direction per line cleanly while keeping UI headers LTR */
+html[data-ai-rtl-protect-code="true"] pre[data-ai-rtl-plaintext="true"] {
+  direction: ltr !important;
+  unicode-bidi: plaintext !important;
+  text-align: start !important;
+}
+
+html[data-ai-rtl-protect-code="true"] pre[data-ai-rtl-plaintext="true"] div:not(:has(button)) {
+  unicode-bidi: plaintext !important;
+  text-align: start !important;
+}
+
+html[data-ai-rtl-protect-code="true"] pre[data-ai-rtl-plaintext="true"] code {
+  display: block !important;
+  unicode-bidi: plaintext !important;
+  text-align: start !important;
+}
+
+html[data-ai-rtl-protect-code="true"] pre[data-ai-rtl-plaintext="true"] div:not(:has(code)):has(button) {
   direction: ltr !important;
   text-align: left !important;
   unicode-bidi: isolate !important;

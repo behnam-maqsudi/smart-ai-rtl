@@ -84,7 +84,7 @@
       defaultEnabled: true,
       selectors: {
         containers: ['main', '.prose', '[dir]'],
-        inputs: ['textarea'],
+        inputs: ['[contenteditable="true"]', 'textarea'],
         codeBlocks: ['pre', 'code']
       }
     },

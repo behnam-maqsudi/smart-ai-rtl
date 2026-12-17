@@ -3,7 +3,7 @@
 
   const TRANSLATIONS = {
     fa: {
-      appName: 'AI RTL (راست‌چین هوشمند)',
+      appName: 'RightFlow (راست‌چین هوشمند)',
       versionPrefix: 'نسخه ',
       reportBug: 'گزارش مشکل',
       aboutTitle: 'درباره و امتیاز',
@@ -51,7 +51,7 @@
       aboutPrivacyNote: 'حریم خصوصی ۱۰۰٪: بدون ردیابی و بدون جمع‌آوری داده (Zero Telemetry).'
     },
     ar: {
-      appName: 'AI RTL (محاذاة ذكية)',
+      appName: 'RightFlow (محاذاة ذكية)',
       versionPrefix: 'الإصدار ',
       reportBug: 'الإبلاغ عن مشكلة',
       aboutTitle: 'حول الإضافة',
@@ -99,7 +99,7 @@
       aboutPrivacyNote: 'خصوصية 100%: بدون تتبع أو جمع بيانات.'
     },
     en: {
-      appName: 'Smart AI RTL',
+      appName: 'RightFlow',
       versionPrefix: 'v',
       reportBug: 'Report Issue',
       aboutTitle: 'About & Rate',

@@ -5,7 +5,7 @@
   const COPY = {
     fa: {
       dir: 'rtl',
-      wTitle: 'به Smart AI RTL خوش آمدید',
+      wTitle: 'به RightFlow خوش آمدید',
       wSubtitle: 'راست‌چین هوشمند فارسی، عربی و RTL برای تمام هوش مصنوعی‌ها و وب‌سایت‌ها',
       f1Title: 'تشخیص هوشمند جملات ترکیبی',
       f1Desc: 'هر خط یا پاراگراف دارای متن فارسی/عربی به‌صورت خودکار راست‌چین می‌شود، در حالی که کدها، فرمول‌های ریاضی و متون تماماً انگلیسی چپ‌چین می‌مانند.',
@@ -19,7 +19,7 @@
     },
     ar: {
       dir: 'rtl',
-      wTitle: 'مرحباً بك في Smart AI RTL',
+      wTitle: 'مرحباً بك في RightFlow',
       wSubtitle: 'محاذاة ذكية تلقائية للغة العربية والفارسية في ChatGPT وClaude وGemini وجميع المواقع',
       f1Title: 'اكتشاف ذكي للجمل المختلطة',
       f1Desc: 'تُحاَذى الفقرات العربية والفارسية لليمين تلقائياً مع بقاء الأكواد البرمجية والمعادلات الرياضية والفقرات الإنجليزية من اليسار لليمين.',
@@ -33,7 +33,7 @@
     },
     en: {
       dir: 'ltr',
-      wTitle: 'Welcome to Smart AI RTL',
+      wTitle: 'Welcome to RightFlow',
       wSubtitle: 'Smart Persian, Arabic & RTL layout for ChatGPT, Claude, Gemini, DeepSeek, and any website',
       f1Title: 'Smart Mixed-Sentence Detection',
       f1Desc: 'Any line containing RTL text automatically aligns right while code blocks, math formulas, and pure English paragraphs stay cleanly LTR.',

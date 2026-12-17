@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "AI RTL - محاذاة ذكية للعربية والفارسية"
+    "message": "RightFlow - محاذاة ذكية للعربية والفارسية"
   },
   "extDescription": {
     "message": "محاذاة ذكية تلقائية من اليمين إلى اليسار (RTL) لـ ChatGPT وClaude وGemini وDeepSeek وجميع المواقع مع الحفاظ على الأكواد والمعادلات"

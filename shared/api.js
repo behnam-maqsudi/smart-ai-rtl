@@ -65,7 +65,7 @@
     });
   }
 
-  function getManifestVersion(fallback = '1.1.2') {
+  function getManifestVersion(fallback = '1.2.0') {
     try {
       const api = getNamespace();
       if (api && api.runtime && typeof api.runtime.getManifest === 'function') {

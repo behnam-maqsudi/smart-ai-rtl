@@ -1,4 +1,4 @@
-# Smart AI RTL
+# RightFlow
 
 Smart automatic Right-to-Left (RTL) layout and typography browser extension for **Persian, Arabic, and RTL** languages across AI assistants and modern web apps — built for **Firefox** and **Chromium (Chrome / Edge)** with Manifest V3.
 
@@ -33,8 +33,8 @@ Smart automatic Right-to-Left (RTL) layout and typography browser extension for 
 node scripts/build.mjs
 ```
 Outputs clean, store-ready builds in `dist/`:
-- `dist/ai-rtl-firefox-v1.1.2.zip` (Firefox AMO)
-- `dist/ai-rtl-chromium-v1.1.2.zip` (Chrome Web Store / Microsoft Edge Add-ons)
+- `dist/rightflow-firefox-v1.2.0.zip` (Firefox AMO)
+- `dist/rightflow-chromium-v1.2.0.zip` (Chrome Web Store / Microsoft Edge Add-ons)
 
 ### Load Locally in Firefox
 1. Open `about:debugging#/runtime/this-firefox`

@@ -86,7 +86,8 @@
       html.style.setProperty('--ai-rtl-font', fontLoader.getFontStack(effective.fontFamily));
     }
 
-    if (effective.fontSize && effective.fontSize !== 100) {
+    const useFontScale = Boolean(effective.fontSize && effective.fontSize !== 100);
+    if (useFontScale) {
       html.setAttribute('data-ai-rtl-font-scale', 'true');
       html.style.setProperty('--ai-rtl-font-size', `${effective.fontSize}%`);
     }
@@ -103,7 +104,9 @@
       mode,
       site,
       reverseArrows: Boolean(currentSettings.reverseArrows),
-      useCustomFont
+      protectCodeBlocks: Boolean(currentSettings.protectCodeBlocks),
+      useCustomFont,
+      useFontScale
     });
   }
 
@@ -127,6 +130,8 @@
     }
   }
 
+  const POPUP_ONLY_KEYS = new Set(['language', 'theme', 'showCurrentSiteFirst']);
+
   function init() {
     document.addEventListener('input', handleInputEvent, true);
 
@@ -142,8 +147,11 @@
     loadAndApplySettings();
 
     if (api.storage && api.storage.onChanged) {
-      api.storage.onChanged.addListener((_changes, area) => {
+      api.storage.onChanged.addListener((changes, area) => {
         if (area !== 'local') return;
+        if (changes && Object.keys(changes).every((k) => POPUP_ONLY_KEYS.has(k))) {
+          return;
+        }
         loadAndApplySettings();
       });
     }

@@ -144,7 +144,7 @@
     const dict = I18N[getLang()];
     els.modalTitle.textContent = dict.reportBug;
     els.diagnosticsBox.value = [
-      `Extension: Smart AI RTL v${getManifestVersion()}`,
+      `Extension: RightFlow v${getManifestVersion()}`,
       `Host: ${currentHostname || 'N/A'}`,
       `Algorithm: ${settings.algorithm}`,
       `AutoAnywhere: ${Boolean(settings.autoDetectAllSites)}`,
@@ -454,12 +454,15 @@
     els.copyDiagBtn.addEventListener('click', () => {
       const dict = I18N[getLang()];
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(els.diagnosticsBox.value).then(() => {
-          els.copyDiagBtn.textContent = dict.copied;
-          setTimeout(() => {
-            els.copyDiagBtn.textContent = dict.copyDiagnostics;
-          }, 1500);
-        });
+        navigator.clipboard
+          .writeText(els.diagnosticsBox.value)
+          .then(() => {
+            els.copyDiagBtn.textContent = dict.copied;
+            setTimeout(() => {
+              els.copyDiagBtn.textContent = dict.copyDiagnostics;
+            }, 1500);
+          })
+          .catch(() => {});
       }
     });
 

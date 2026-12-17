@@ -58,7 +58,7 @@ function buildTarget(targetName, transformManifest) {
     'utf8'
   );
 
-  const zipName = `ai-rtl-${targetName}-v${baseManifest.version}.zip`;
+  const zipName = `rightflow-${targetName}-v${baseManifest.version}.zip`;
   const zipPath = path.join(DIST, zipName);
   if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
 

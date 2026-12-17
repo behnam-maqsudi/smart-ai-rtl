@@ -108,7 +108,7 @@
     if (!api.contextMenus) return;
     const menuProps = {
       id: 'ai-rtl-toggle-site',
-      title: 'Smart AI RTL: Add / Toggle this site (Alt+Shift+R)',
+      title: 'RightFlow: Add / Toggle this site (Alt+Shift+R)',
       contexts: ['page', 'editable', 'selection']
     };
 
