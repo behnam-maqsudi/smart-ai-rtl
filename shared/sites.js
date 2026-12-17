@@ -5,7 +5,8 @@
     enabled: true,
     autoDetectAllSites: false,
     language: 'fa', // 'fa' | 'ar' | 'en'
-    theme: 'dark', // 'dark' | 'light'
+    theme: 'dark', // 'auto' | 'dark' | 'light'
+    palette: 'ink', // 'ink' | 'term' | 'sage' | 'feroze' | 'graphite'
     algorithm: 'smart', // 'smart' | 'auto' | 'full'
     reverseArrows: true,
     protectCodeBlocks: true,

@@ -1,61 +1,134 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-palette="ink" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Welcome to RightFlow</title>
-  <link rel="stylesheet" href="welcome.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RightFlow — Smart RTL Engine</title>
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <link rel="stylesheet" href="welcome.css">
 </head>
-<body>
-  <div class="container">
+<body data-theme="dark">
+  <main class="welcome">
     <header class="hero">
-      <div class="hero-top">
+      <div class="hero__top">
         <div class="brand">
-          <div class="logo">RF</div>
-          <div>
-            <h1 id="wTitle">به RightFlow خوش آمدید</h1>
-            <p id="wSubtitle">راست‌چین هوشمند فارسی، عربی و RTL برای تمام هوش مصنوعی‌ها و وب‌سایت‌ها</p>
-          </div>
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 6H3"/>
+              <path d="M21 12H8"/>
+              <path d="M17 18H3"/>
+              <polyline points="20 9 23 12 20 15"/>
+            </svg>
+          </span>
+          <span class="brand__name">RightFlow</span>
+          <span class="badge-pill" dir="ltr">v1.2.0</span>
         </div>
-        <div class="lang-pills">
-          <button type="button" class="pill-btn active" data-lang="fa">فارسی</button>
-          <button type="button" class="pill-btn" data-lang="ar">العربية</button>
-          <button type="button" class="pill-btn" data-lang="en">English</button>
+
+        <div class="hero__controls">
+          <div class="palette-dots" role="group" aria-label="Color Palette">
+            <button type="button" class="pdot pdot--ink" data-palette-opt="ink" aria-pressed="true" title="Ink &amp; Paper"></button>
+            <button type="button" class="pdot pdot--term" data-palette-opt="term" aria-pressed="false" title="Terminal Mint"></button>
+            <button type="button" class="pdot pdot--sage" data-palette-opt="sage" aria-pressed="false" title="Calm Sage"></button>
+            <button type="button" class="pdot pdot--feroze" data-palette-opt="feroze" aria-pressed="false" title="Feroze &amp; Saffron"></button>
+            <button type="button" class="pdot pdot--graphite" data-palette-opt="graphite" aria-pressed="false" title="Graphite Contrast"></button>
+          </div>
+          <div class="lang-pills" role="group" aria-label="Language">
+            <button type="button" class="pill-btn active" data-lang="fa">فارسی</button>
+            <button type="button" class="pill-btn" data-lang="ar">العربية</button>
+            <button type="button" class="pill-btn" data-lang="en">EN</button>
+          </div>
+          <button type="button" id="welcomeThemeBtn" class="icon-btn" title="تغییر تم" aria-label="تغییر تم">
+            <svg id="wThemeSun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <svg id="wThemeMoon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero__body">
+        <h1 id="wTitle">فارسی و انگلیسی، هر کدام در جهت درست خودش.</h1>
+        <p id="wSubtitle" class="lead">راست‌چین هوشمند برای ChatGPT، Claude، Gemini، DeepSeek و هر سایتی که می‌نویسید — بدون به‌هم‌ریختگی کد و فرمول.</p>
+        <div class="hero__actions">
+          <a href="#sandboxSection" id="tryCtaBtn" class="btn-primary">همین‌جا امتحان کنید ↓</a>
+          <span class="shortcut-pill">
+            <kbd dir="ltr">Alt+Shift+R</kbd>
+            <span id="shortcutHint">تغییر سریع روی هر سایت</span>
+          </span>
         </div>
       </div>
     </header>
 
-    <section class="features-grid">
-      <div class="feature-card">
-        <div class="icon">✨</div>
-        <h3 id="f1Title">تشخیص هوشمند جملات ترکیبی</h3>
-        <p id="f1Desc">هر خط یا پاراگراف دارای متن فارسی/عربی به‌صورت خودکار راست‌چین می‌شود، در حالی که کدها، فرمول‌های ریاضی و متون تماماً انگلیسی چپ‌چین می‌مانند.</p>
+    <section id="sandboxSection" class="sandbox" data-mode="on" aria-labelledby="sbTitle">
+      <div class="sandbox__bar">
+        <div class="sandbox__heading">
+          <h2 id="sbTitle">محیط آزمایش زنده</h2>
+          <p id="sbHint" class="sandbox__hint">بین حالت خام و RightFlow جابه‌جا شوید یا متن دلخواه خودتان را بنویسید.</p>
+        </div>
+
+        <div class="mode-seg" role="group" aria-label="حالت نمایش">
+          <button type="button" id="modeOffBtn" class="mode-seg__btn" data-sb-mode="off" aria-pressed="false">بدون RightFlow</button>
+          <button type="button" id="modeOnBtn" class="mode-seg__btn is-active" data-sb-mode="on" aria-pressed="true">با RightFlow</button>
+        </div>
       </div>
-      <div class="feature-card">
-        <div class="icon">⌨️</div>
-        <h3 id="f2Title">میانبر سریع و منوی کلیک راست</h3>
-        <p id="f2Desc">در هر سایتی کافی است کلیدهای Alt + Shift + R را بزنید یا کلیک راست کنید تا حالت RTL برای آن سایت تغییر کند.</p>
+
+      <div class="sandbox__presets">
+        <div class="chips" role="group" aria-label="نمونه متن‌ها">
+          <button type="button" id="presetMixedBtn" class="chip" data-preset="mixed" aria-pressed="true">مخلوط</button>
+          <button type="button" id="presetArabicBtn" class="chip" data-preset="arabic" aria-pressed="false">عربی</button>
+          <button type="button" id="presetCodeBtn" class="chip" data-preset="code" aria-pressed="false">کد</button>
+          <button type="button" id="presetMathBtn" class="chip" data-preset="math" aria-pressed="false">فرمول</button>
+        </div>
+        <button type="button" id="resetSandboxBtn" class="btn-ghost">بازنشانی نمونه</button>
       </div>
-      <div class="feature-card">
-        <div class="icon">➕</div>
-        <h3 id="f3Title">افزودن هر سایت با یک کلیک</h3>
-        <p id="f3Desc">اگر وارد سایت جدیدی شدید که در لیست نیست، اکستنشن متن فارسی/عربی را تشخیص می‌دهد و با یک کلیک همان سایت را به لیست اضافه می‌کند.</p>
+
+      <div id="sandboxEditor" class="sandbox__editor" contenteditable="true" dir="auto" spellcheck="false" role="textbox" aria-multiline="true" aria-labelledby="sbTitle"></div>
+
+      <div class="sandbox__foot">
+        <span id="privacyNote" class="privacy-note">صددرصد آفلاین و محلی — هیچ متنی از مرورگر شما خارج نمی‌شود.</span>
+        <span id="sbModeBadge" class="mode-badge mode-badge--on">RightFlow فعال</span>
       </div>
     </section>
 
-    <section class="sandbox-card">
-      <h2 id="sbTitle">تست زنده همین الان (کادر ترکیبی فارسی/عربی و انگلیسی)</h2>
-      <p id="sbHint" class="hint">در کادر زیر تایپ کنید و Enter بزنید؛ خط‌های انگلیسی چپ‌چین و خط‌های دارای فارسی یا عربی بلافاصله راست‌چین می‌شوند:</p>
-      <div id="sandboxEditor" class="sandbox-editor" contenteditable="true" dir="auto">
-        <p>سلام! این یک خط آزمایشی با کد <code>GET /api/v1/users</code> است.</p>
-        <p>This pure English line stays neatly left-aligned.</p>
-        <p>مرحباً! يدعم النص العربي والفارسي تلقائياً مع الحفاظ على الكود.</p>
-      </div>
-      <div class="privacy-pill" id="privacyNote">
-        🔒 حریم خصوصی ۱۰۰٪: بدون ردیابی، بدون تبلیغات و بدون ارسال هیچ داده‌ای به بیرون.
-      </div>
+    <section class="features" aria-label="ویژگی‌های کلیدی">
+      <article class="feature-card">
+        <div class="feature-card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+        <h3 id="f1Title">تشخیص هوشمند خط‌به‌خط</h3>
+        <p id="f1Desc">هر پاراگراف و خط با توجه به زبان غالب خودش راست‌چین یا چپ‌چین می‌شود تا متن‌های دوزبانه خوانا بمانند.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"/>
+            <polyline points="8 6 2 12 8 18"/>
+          </svg>
+        </div>
+        <h3 id="f2Title">حفاظت از کد و فرمول</h3>
+        <p id="f2Desc">بلوک‌های کد، دستورهای ترمینال، URLها و فرمول‌های ریاضی همیشه چپ‌به‌راست و بدون جابه‌جایی نمادها می‌مانند.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-card__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="2" y1="12" x2="22" y2="12"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+        </div>
+        <h3 id="f3Title">تنظیمات اختصاصی هر سایت</h3>
+        <p id="f3Desc">برای هر سایت می‌توانید جهت، فونت و اندازه متن دلخواه خودتان را جداگانه تنظیم کنید یا با یک کلیک سایت جدید اضافه کنید.</p>
+      </article>
     </section>
-  </div>
+  </main>
+
   <script src="../shared/api.js"></script>
   <script src="welcome.js"></script>
 </body>
