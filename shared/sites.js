@@ -5,7 +5,7 @@
     enabled: true,
     autoDetectAllSites: false,
     language: 'fa', // 'fa' | 'ar' | 'en'
-    theme: 'dark', // 'auto' | 'dark' | 'light'
+    theme: 'auto', // 'auto' (device) | 'dark' | 'light'
     palette: 'ink', // 'ink' | 'term' | 'sage' | 'feroze' | 'graphite'
     algorithm: 'smart', // 'smart' | 'auto' | 'full'
     reverseArrows: true,
@@ -13,6 +13,8 @@
     fontFamily: 'vazirmatn', // 'vazirmatn' | 'system-persian' | 'tahoma' | 'inherit'
     fontSize: 100, // percentage: 85..130
     showCurrentSiteFirst: true,
+    pinnedSites: [], // [siteId]
+    lastActiveTab: 'sites', // 'sites' | 'settings'
     siteStates: {}, // { [siteId]: boolean }
     siteConfigs: {}, // { [siteId]: { algorithm?, fontFamily?, fontSize? } }
     customSites: [] // [{ id, name, category: 'custom', url, hosts: [hostname], defaultEnabled: true }]
@@ -119,8 +121,8 @@
       id: 'kimi',
       name: 'Kimi Chat',
       category: 'ai',
-      url: 'https://kimi.moonshot.cn',
-      hosts: ['kimi.moonshot.cn', 'kimi.com', 'www.kimi.com'],
+      url: 'https://www.kimi.com',
+      hosts: ['www.kimi.com', 'kimi.com', 'kimi.moonshot.cn'],
       defaultEnabled: true,
       selectors: {
         containers: ['main', '.markdown', '.prose'],
@@ -158,8 +160,8 @@
       id: 'copilot',
       name: 'Microsoft Copilot',
       category: 'ai',
-      url: 'https://copilot.microsoft.com',
-      hosts: ['copilot.microsoft.com'],
+      url: 'https://copilot.com',
+      hosts: ['copilot.com', 'copilot.microsoft.com'],
       defaultEnabled: true,
       selectors: {
         containers: ['main', '[data-content="ai-message"]', '[data-content="user-message"]'],
@@ -215,6 +217,21 @@
       defaultEnabled: true,
       selectors: {
         containers: ['main', '.markdown', 'ms-cmark-node'],
+        inputs: ['textarea', '[contenteditable="true"]'],
+        codeBlocks: ['pre', 'code']
+      }
+    },
+    {
+      id: 'google-aimode',
+      name: 'Google AI Mode',
+      category: 'ai',
+      url: 'https://www.google.com/search?udm=50',
+      hosts: ['www.google.com', 'google.com'],
+      exactHost: true,
+      urlMatch: /(?:[?&]udm=50\b|\/aimode\b)/i,
+      defaultEnabled: true,
+      selectors: {
+        containers: ['main', '#rcnt', '#center_col', '[role="main"]'],
         inputs: ['textarea', '[contenteditable="true"]'],
         codeBlocks: ['pre', 'code']
       }
@@ -318,10 +335,12 @@
 
   function normalizeHostname(host) {
     return String(host || '')
+      .trim()
       .toLowerCase()
-      .replace(/^www\./, '')
+      .replace(/^https?:\/\//, '')
       .split('/')[0]
-      .trim();
+      .replace(/:\d+$/, '')
+      .replace(/^www\./, '');
   }
 
   function getAllSites(customSites) {
@@ -329,21 +348,29 @@
     return [...custom, ...SUPPORTED_SITES];
   }
 
-  function matchFromList(hostname, list) {
+  function matchFromList(hostname, list, url) {
     const cleanHost = normalizeHostname(hostname);
     if (!cleanHost) return null;
     return (
-      list.find((site) =>
-        (site.hosts || []).some((h) => {
+      list.find((site) => {
+        const hostOk = (site.hosts || []).some((h) => {
           const cleanTarget = normalizeHostname(h);
-          return cleanTarget && (cleanHost === cleanTarget || cleanHost.endsWith('.' + cleanTarget));
-        })
-      ) || null
+          if (!cleanTarget) return false;
+          return site.exactHost
+            ? cleanHost === cleanTarget
+            : cleanHost === cleanTarget || cleanHost.endsWith('.' + cleanTarget);
+        });
+        if (!hostOk) return false;
+        if (site.urlMatch) {
+          return typeof url === 'string' && site.urlMatch.test(url);
+        }
+        return true;
+      }) || null
     );
   }
 
-  function matchSiteByHostname(hostname, customSites) {
-    return matchFromList(hostname, getAllSites(customSites));
+  function matchSiteByHostname(hostname, customSites, url) {
+    return matchFromList(hostname, getAllSites(customSites), url);
   }
 
   /**

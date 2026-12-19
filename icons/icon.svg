@@ -1,27 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
   <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0f172a" />
-      <stop offset="100%" stop-color="#162844" />
-    </linearGradient>
-    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#10b981" />
-      <stop offset="100%" stop-color="#06b6d4" />
+    <linearGradient id="rf-g" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4252C4"/>
+      <stop offset="1" stop-color="#0B6660"/>
     </linearGradient>
   </defs>
-  <!-- Outer dark rounded badge with subtle cyan-emerald border -->
-  <rect x="2" y="2" width="92" height="92" rx="22" fill="url(#bgGrad)" stroke="url(#accentGrad)" stroke-width="3.5" />
-
-  <!-- Right-aligned RTL text lines (white & crisp cyan) -->
-  <rect x="24" y="22" width="48" height="7" rx="3.5" fill="#ffffff" />
-  <rect x="34" y="35" width="38" height="7" rx="3.5" fill="#e2f8f9" />
-  <rect x="44" y="48" width="28" height="7" rx="3.5" fill="url(#accentGrad)" />
-
-  <!-- Crisp RTL directional arrow pointing right-to-left -->
-  <path d="M 70 68 L 28 68 M 38 59 L 26 68 L 38 77"
-        fill="none"
-        stroke="url(#accentGrad)"
-        stroke-width="6.5"
-        stroke-linecap="round"
-        stroke-linejoin="round" />
+  <rect width="128" height="128" rx="30" fill="url(#rf-g)"/>
+  <rect x="1.5" y="1.5" width="125" height="125" rx="28.5" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3"/>
+  <g fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M100 34H46"/>
+    <path d="M100 56H68"/>
+    <path d="M100 90H34M54 70L34 90l20 20"/>
+  </g>
 </svg>

@@ -54,10 +54,10 @@
     const rawTrimmed = text.trim();
     if (!rawTrimmed) return null;
 
-    // Strip markup-like <tag ...> tokens only when '<' is present
+    // Strip markup-like <tag ...> tokens only when '<' is present (capped to avoid regex backtracking)
     const sample =
       rawTrimmed.indexOf('<') !== -1
-        ? rawTrimmed.replace(/<[^>]+>/g, ' ').trim() || rawTrimmed
+        ? rawTrimmed.slice(0, 2048).replace(/<[^>]+>/g, ' ').trim() || rawTrimmed
         : rawTrimmed;
 
     const scanLen = sample.length < DETECT_SCAN_LIMIT ? sample.length : DETECT_SCAN_LIMIT;
@@ -86,10 +86,11 @@
       }
     }
 
-    if (firstRtl === -1 && firstLatin === -1 && sample.length > scanLen) {
-      if (RTL_CHAR_RE.test(sample)) return 'rtl';
-      if (LATIN_CHAR_RE.test(sample)) return 'ltr';
-      return RTL_DIGIT_RE.test(sample) ? 'rtl' : null;
+    if (firstRtl === -1 && firstLatin === -1 && rawTrimmed.length > scanLen) {
+      const rest = sample.length > scanLen && rawTrimmed.length <= 2048 ? sample : rawTrimmed;
+      if (RTL_CHAR_RE.test(rest)) return 'rtl';
+      if (LATIN_CHAR_RE.test(rest)) return 'ltr';
+      return RTL_DIGIT_RE.test(rest) ? 'rtl' : null;
     }
 
     if (firstRtl === -1) {
@@ -108,12 +109,20 @@
 
   function isSkippedInlineEl(el) {
     if (SKIP_TAGS.has(el.tagName)) return true;
-    if (el.classList && (el.classList.contains('katex') || el.classList.contains('MathJax'))) {
+    if (
+      el.classList &&
+      (el.classList.contains('katex') ||
+        el.classList.contains('MathJax') ||
+        el.classList.contains('math-inline') ||
+        el.classList.contains('math-block'))
+    ) {
       return true;
     }
     if (
       el.hasAttribute &&
-      (el.hasAttribute('data-code-block') || el.getAttribute('data-d-component') === 'math')
+      (el.hasAttribute('data-code-block') ||
+        el.hasAttribute('data-math') ||
+        el.getAttribute('data-d-component') === 'math')
     ) {
       return true;
     }
@@ -161,6 +170,7 @@
   }
 
   function restoreArrowsInElement(el) {
+    if (flippedArrowNodes.size === 0) return;
     for (const node of Array.from(flippedArrowNodes)) {
       if (!node.isConnected) {
         flippedArrowNodes.delete(node);

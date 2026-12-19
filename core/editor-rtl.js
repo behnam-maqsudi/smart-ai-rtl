@@ -7,11 +7,13 @@
   const activeEditors = new Set();
   let editableCounter = 0;
   let editorStyleSheet = null;
+  let fallbackStyleEl = null;
   let lastStyleSheetCss = '';
 
   const NESTED_CONTAINER_TAGS = new Set(['UL', 'OL', 'BLOCKQUOTE']);
 
   function buildBlockRule(selector, dir, useCustomFont, useFontScale, isMixedMultiline) {
+    if (!dir) return '';
     if (isMixedMultiline) {
       return `${selector} { direction: ${dir === 'rtl' ? 'rtl' : 'ltr'} !important; text-align: start !important; unicode-bidi: plaintext !important;${
         useCustomFont ? ' font-family: var(--ai-rtl-font) !important;' : ''
@@ -84,6 +86,19 @@
     return null;
   }
 
+  function syncFallbackStyleEl(cssText) {
+    if (!fallbackStyleEl) {
+      fallbackStyleEl = document.getElementById('ai-rtl-editor-style');
+      if (!fallbackStyleEl) {
+        fallbackStyleEl = document.createElement('style');
+        fallbackStyleEl.id = 'ai-rtl-editor-style';
+        fallbackStyleEl.setAttribute('data-ai-rtl-ui', 'true');
+        (document.head || document.documentElement).appendChild(fallbackStyleEl);
+      }
+    }
+    fallbackStyleEl.textContent = cssText;
+  }
+
   function flushStyleSheet() {
     const chunks = [];
     for (const ed of Array.from(activeEditors)) {
@@ -93,7 +108,8 @@
       }
       const rules = editorChildRulesMap.get(ed);
       if (rules && rules.length > 0) {
-        chunks.push(rules.join('\n'));
+        const joined = rules.filter(Boolean).join('\n');
+        if (joined) chunks.push(joined);
       }
     }
     const nextCss = chunks.join('\n');
@@ -101,16 +117,23 @@
     lastStyleSheetCss = nextCss;
 
     try {
-      if (!editorStyleSheet && typeof CSSStyleSheet !== 'undefined' && 'adoptedStyleSheets' in document) {
-        editorStyleSheet = new CSSStyleSheet();
-        document.adoptedStyleSheets = [...document.adoptedStyleSheets, editorStyleSheet];
-      }
-      if (editorStyleSheet) {
+      if (typeof CSSStyleSheet !== 'undefined' && 'adoptedStyleSheets' in document) {
+        if (!editorStyleSheet) {
+          editorStyleSheet = new CSSStyleSheet();
+        }
+        if (!document.adoptedStyleSheets.includes(editorStyleSheet)) {
+          document.adoptedStyleSheets = [...document.adoptedStyleSheets, editorStyleSheet];
+        }
         editorStyleSheet.replaceSync(nextCss);
+        return;
       }
     } catch (_) {
-      // Ignore if adoptedStyleSheets is restricted in this context
+      // Fall back to a regular <style> element when adoptedStyleSheets is restricted (e.g. Firefox sandbox)
     }
+
+    try {
+      syncFallbackStyleEl(nextCss);
+    } catch (_) {}
   }
 
   function syncSingleEditor(ed, options, detector) {
@@ -205,6 +228,10 @@
       try {
         editorStyleSheet.replaceSync('');
       } catch (_) {}
+    }
+    if (fallbackStyleEl) {
+      fallbackStyleEl.remove();
+      fallbackStyleEl = null;
     }
     const ceRoots = document.querySelectorAll('[data-ai-rtl-ce-id]');
     for (let i = 0; i < ceRoots.length; i++) {

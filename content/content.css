@@ -22,18 +22,34 @@
 
 /* Font & Size Application on RTL elements */
 html[data-ai-rtl-custom-font="true"] [data-ai-rtl="rtl"],
+html[data-ai-rtl-custom-font="true"] [data-ai-rtl-mixed-lines="rtl"],
 html[data-ai-rtl-full="true"] body {
   font-family: var(--ai-rtl-font) !important;
 }
 
-html[data-ai-rtl-custom-font="true"] [data-ai-rtl="rtl"]:not([data-ai-rtl="rtl"] [data-ai-rtl="rtl"]):not(nav [data-ai-rtl="rtl"]):not(aside [data-ai-rtl="rtl"]) {
+html[data-ai-rtl-custom-font="true"] [data-ai-rtl="rtl"]:not([data-ai-rtl="rtl"] [data-ai-rtl="rtl"]):not(nav [data-ai-rtl="rtl"]):not(aside [data-ai-rtl="rtl"]),
+html[data-ai-rtl-custom-font="true"] [data-ai-rtl-mixed-lines="rtl"]:not(nav *):not(aside *) {
   line-height: 1.75 !important;
 }
 
-/* Apply font scaling ONLY on the outermost RTL element (never compound on nested elements) and keep nav/sidebar rows at native size */
-html[data-ai-rtl-font-scale="true"] [data-ai-rtl="rtl"]:not([data-ai-rtl="rtl"] [data-ai-rtl="rtl"]):not(nav [data-ai-rtl="rtl"]):not(aside [data-ai-rtl="rtl"]) {
-  font-size: var(--ai-rtl-font-size, 100%) !important;
+/* Apply measured font scaling per leaf text element (immune to rem resets and never compounds) */
+html[data-ai-rtl-font-scale="true"] [data-ai-rtl-scaled="true"] {
+  font-size: var(--ai-rtl-item-fs) !important;
   line-height: 1.75 !important;
+}
+
+/* Multi-line mixed block per-line bidi without structural DOM replacement */
+[data-ai-rtl-mixed-lines] {
+  unicode-bidi: plaintext !important;
+  text-align: start !important;
+}
+
+[data-ai-rtl-mixed-lines="rtl"] {
+  direction: rtl !important;
+}
+
+[data-ai-rtl-mixed-lines="ltr"] {
+  direction: ltr !important;
 }
 
 /* Multi-line mixed block line wrappers */
@@ -144,6 +160,9 @@ html[data-ai-rtl-protect-code="true"] .highlight,
 html[data-ai-rtl-protect-code="true"] .cm-editor,
 html[data-ai-rtl-protect-code="true"] .monaco-editor,
 html[data-ai-rtl-protect-code="true"] [data-d-component="math"],
+html[data-ai-rtl-protect-code="true"] [data-math],
+html[data-ai-rtl-protect-code="true"] .math-inline,
+html[data-ai-rtl-protect-code="true"] .math-block,
 html[data-ai-rtl-protect-code="true"] .katex,
 html[data-ai-rtl-protect-code="true"] .MathJax {
   direction: ltr !important;

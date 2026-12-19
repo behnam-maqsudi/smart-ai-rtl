@@ -1,0 +1,14 @@
+name = "rightflow-report"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# Optional: once your Chrome Web Store ID is fixed, restrict origins here
+# (comma-separated extension origins, e.g. "chrome-extension://abcdef...,chrome-extension://chjkjjebonpjjlgcdjlioigabanpmgff")
+# [vars]
+# ALLOWED_CHROME_ORIGINS = ""
+
+# Optional: Cloudflare Rate Limiting binding (requires a plan supporting ratelimits binding)
+# [[ratelimits]]
+# name = "RL"
+# namespace_id = "1001"
+# simple = { limit = 5, period = 60 }

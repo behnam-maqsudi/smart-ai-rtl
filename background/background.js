@@ -52,7 +52,7 @@
         return;
       }
 
-      const site = matchSiteByHostname(hostname, settings.customSites);
+      const site = matchSiteByHostname(hostname, settings.customSites, urlString);
       let active = false;
 
       if (site) {
@@ -64,7 +64,7 @@
         active = true;
       }
 
-      await setBadgeSafe(tabId, active ? 'RTL' : '', active ? '#00c4cc' : '');
+      await setBadgeSafe(tabId, active ? 'RTL' : '', active ? '#0B6660' : '');
     } catch (_) {}
   }
 
@@ -75,7 +75,7 @@
 
     try {
       const settings = (await callAsync(api.storage.local, 'get', DEFAULT_SETTINGS)) || DEFAULT_SETTINGS;
-      const site = matchSiteByHostname(hostname, settings.customSites);
+      const site = matchSiteByHostname(hostname, settings.customSites, tab.url);
       const nextStates = { ...(settings.siteStates || {}) };
 
       if (site) {
@@ -106,9 +106,12 @@
 
   async function setupContextMenus() {
     if (!api.contextMenus) return;
+    const menuTitle =
+      (api.i18n && typeof api.i18n.getMessage === 'function' && api.i18n.getMessage('contextMenuToggle')) ||
+      'RightFlow: Add / Toggle this site';
     const menuProps = {
       id: 'ai-rtl-toggle-site',
-      title: 'RightFlow: Add / Toggle this site (Alt+Shift+R)',
+      title: menuTitle,
       contexts: ['page', 'editable', 'selection']
     };
 
@@ -178,8 +181,18 @@
     } catch (_) {}
   });
 
-  api.storage.onChanged.addListener(async (_changes, area) => {
+  const RELEVANT_BADGE_KEYS = new Set([
+    'enabled',
+    'autoDetectAllSites',
+    'siteStates',
+    'customSites'
+  ]);
+
+  api.storage.onChanged.addListener(async (changes, area) => {
     if (area !== 'local') return;
+    if (!changes || !Object.keys(changes).some((k) => RELEVANT_BADGE_KEYS.has(k))) {
+      return;
+    }
     try {
       const tabs = await callAsync(api.tabs, 'query', { active: true, currentWindow: true });
       if (tabs && tabs[0]) {

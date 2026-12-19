@@ -11,16 +11,8 @@
   <!-- Header -->
   <header class="hdr">
     <div class="hdr__brand">
-      <div class="brand-logo" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
-          <rect x="6" y="4.5" width="13" height="2.4" rx="1.2" fill="#ffffff"/>
-          <rect x="9" y="9" width="10" height="2.4" rx="1.2" fill="rgba(255,255,255,0.88)"/>
-          <rect x="12" y="13.5" width="7" height="2.4" rx="1.2" fill="rgba(255,255,255,0.72)"/>
-          <path d="M18.5 18.8H6.5M9.5 16L6 18.8L9.5 21.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
+      <img class="brand-logo" src="../icons/icon.svg" width="28" height="28" alt="" aria-hidden="true" />
       <h1 class="hdr__title" data-i18n="appName">RightFlow</h1>
-      <span id="versionBadge" class="version-badge">v1.2.0</span>
     </div>
 
     <div class="hdr__actions">
@@ -32,12 +24,9 @@
         <span id="langLabel">فارسی</span>
       </button>
 
-      <button id="themeBtn" class="icon-btn" type="button" title="Theme" aria-label="Toggle Theme">
-        <svg id="themeIconSun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-        </svg>
-        <svg id="themeIconMoon" class="hidden" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      <button id="masterPowerBtn" class="icon-btn power-btn is-on" type="button" aria-pressed="true" data-i18n-title="masterPowerTitle" data-i18n-aria-label="masterPowerTitle" title="روشن یا خاموش کردن کلی RightFlow">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/>
         </svg>
       </button>
 
@@ -69,10 +58,13 @@
   <main class="body">
     <!-- Disabled Banner -->
     <div id="disabledBanner" class="disabled-banner hidden">
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
-      </svg>
-      <span data-i18n="extensionDisabled">RightFlow موقتاً روی همه سایت‌ها متوقف است</span>
+      <div class="disabled-banner__msg">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+        </svg>
+        <span data-i18n="extensionDisabled">RightFlow موقتاً روی همه سایت‌ها متوقف است</span>
+      </div>
+      <button id="turnOnBtn" type="button" class="banner-action-btn" data-i18n="turnOnBtn">روشن کن</button>
     </div>
 
     <!-- Status Hero Card -->
@@ -136,54 +128,14 @@
       </div>
     </section>
 
-    <!-- 3 Tabs -->
+    <!-- 2 Tabs -->
     <div class="tabs" role="tablist">
-      <button class="tab-btn" role="tab" id="tabBtnSite" aria-selected="true" aria-controls="panelSite" data-tab="site" data-i18n="tabThisSite">این سایت</button>
-      <button class="tab-btn" role="tab" id="tabBtnSites" aria-selected="false" aria-controls="panelSites" data-tab="sites" data-i18n="tabSites">سایت‌ها</button>
-      <button class="tab-btn" role="tab" id="tabBtnAppearance" aria-selected="false" aria-controls="panelAppearance" data-tab="appearance" data-i18n="tabAppearance">ظاهر و پیشرفته</button>
+      <button class="tab-btn" role="tab" id="tabBtnSites" aria-selected="true" aria-controls="panelSites" data-tab="sites" data-i18n="tabSites">سایت‌ها</button>
+      <button class="tab-btn" role="tab" id="tabBtnSettings" aria-selected="false" aria-controls="panelSettings" data-tab="settings" data-i18n="tabSettings">تنظیمات</button>
     </div>
 
-    <!-- Tab 1: This Site & Master Controls -->
-    <section id="panelSite" role="tabpanel" aria-labelledby="tabBtnSite" class="panel">
-      <div class="card">
-        <div class="setting-row">
-          <div class="setting-copy">
-            <label for="masterToggle" class="setting-label" data-i18n="masterEnabledLabel">فعال بودن کلی RightFlow</label>
-            <p class="setting-hint" data-i18n="masterEnabledHint">با خاموش کردن، راست‌چین روی همه سایت‌ها موقتاً متوقف می‌شود.</p>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="masterToggle" role="switch" checked />
-            <span class="switch__track"></span>
-          </label>
-        </div>
-
-        <div class="divider"></div>
-
-        <div class="setting-row">
-          <div class="setting-copy">
-            <label for="pinCurrentToggle" class="setting-label" data-i18n="showCurrentFirst">پین کردن این سایت</label>
-            <p class="setting-hint" data-i18n="showCurrentFirstHint">همیشه در بالای لیست سایت‌ها نمایش داده می‌شود.</p>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="pinCurrentToggle" role="switch" />
-            <span class="switch__track"></span>
-          </label>
-        </div>
-
-        <div id="thisSiteOverrideRow" class="hidden">
-          <div class="divider"></div>
-          <button id="openThisSiteOverrideBtn" type="button" class="secondary-btn full-btn">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
-            </svg>
-            <span data-i18n="siteSettingsBtn">تنظیمات اختصاصی این سایت</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Tab 2: Sites Directory -->
-    <section id="panelSites" role="tabpanel" aria-labelledby="tabBtnSites" class="panel hidden">
+    <!-- Tab 1: Sites Directory & All-Sites Mode -->
+    <section id="panelSites" role="tabpanel" aria-labelledby="tabBtnSites" class="panel">
       <div class="sites-toolbar">
         <div class="search-box">
           <svg class="search-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -194,6 +146,19 @@
         <div class="sites-stats">
           <span class="stat-pill"><span data-i18n="totalCount">کل:</span> <strong id="totalCount">0</strong></span>
           <span class="stat-pill is-accent"><span data-i18n="activeCount">فعال:</span> <strong id="activeCount">0</strong></span>
+        </div>
+      </div>
+
+      <div class="all-sites-bar">
+        <div class="setting-row">
+          <div class="setting-copy">
+            <label for="autoDetectAllToggle" class="setting-label" data-i18n="autoDetectAllSites">اعمال روی همه سایت‌ها</label>
+            <p id="autoDetectAllHint" class="setting-hint" data-i18n="autoDetectWarning">روی هر سایتی که باز کنید فعال می‌شود. برای کنترل بیشتر، سایت‌ها را جدا اضافه کنید.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="autoDetectAllToggle" role="switch" />
+            <span class="switch__track"></span>
+          </label>
         </div>
       </div>
 
@@ -208,9 +173,11 @@
       </div>
     </section>
 
-    <!-- Tab 3: Look & Advanced (Progressive Disclosure) -->
-    <section id="panelAppearance" role="tabpanel" aria-labelledby="tabBtnAppearance" class="panel hidden">
+    <!-- Tab 2: Settings (Appearance + Behavior) -->
+    <section id="panelSettings" role="tabpanel" aria-labelledby="tabBtnSettings" class="panel hidden">
       <div class="card">
+        <div class="section-kicker" data-i18n="secAppearance">ظاهر</div>
+
         <div class="control-stack">
           <label for="fontSelect" class="setting-label" data-i18n="font">فونت RTL</label>
           <select id="fontSelect" class="select-input">
@@ -230,12 +197,21 @@
         </div>
 
         <div class="control-stack">
-          <label for="themeSelect" class="setting-label" data-i18n="theme">تم منو</label>
-          <select id="themeSelect" class="select-input">
-            <option value="auto" data-i18n="themeAuto">خودکار (سیستم)</option>
-            <option value="dark" data-i18n="themeDark">تاریک</option>
-            <option value="light" data-i18n="themeLight">روشن</option>
-          </select>
+          <span class="setting-label" data-i18n="theme">تم منو</span>
+          <div class="seg" role="radiogroup" aria-label="Theme">
+            <label class="seg__opt">
+              <input type="radio" name="themeMode" value="light" />
+              <span data-i18n="themeLight">روشن</span>
+            </label>
+            <label class="seg__opt">
+              <input type="radio" name="themeMode" value="dark" />
+              <span data-i18n="themeDark">تاریک</span>
+            </label>
+            <label class="seg__opt">
+              <input type="radio" name="themeMode" value="auto" checked />
+              <span data-i18n="themeAutoShort">دیوایس</span>
+            </label>
+          </div>
         </div>
 
         <div class="control-stack">
@@ -265,47 +241,33 @@
         </div>
       </div>
 
-      <details class="advanced-details">
-        <summary data-i18n="advancedSummary">تنظیمات پیشرفته</summary>
-        <div class="advanced-body">
-          <div class="setting-row">
-            <div class="setting-copy">
-              <label for="protectCodeToggle" class="setting-label" data-i18n="protectCode">کد و فرمول چپ‌به‌راست بماند</label>
-              <p class="setting-hint" data-i18n="protectCodeHint">بلوک‌های کد و فرمول‌های ریاضی دست نمی‌خورند.</p>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="protectCodeToggle" role="switch" />
-              <span class="switch__track"></span>
-            </label>
+      <div class="card">
+        <div class="section-kicker" data-i18n="secBehavior">رفتار</div>
+
+        <div class="setting-row">
+          <div class="setting-copy">
+            <label for="protectCodeToggle" class="setting-label" data-i18n="protectCode">کد و فرمول چپ‌به‌راست بماند</label>
+            <p class="setting-hint" data-i18n="protectCodeHint">بلوک‌های کد و فرمول‌های ریاضی دست نمی‌خورند.</p>
           </div>
-
-          <div class="divider"></div>
-
-          <div class="setting-row">
-            <div class="setting-copy">
-              <label for="reverseArrowsToggle" class="setting-label" data-i18n="reverseArrows">برعکس کردن جهت فلش‌ها</label>
-              <p class="setting-hint" data-i18n="reverseArrowsHint">فلش‌های → و ← را در متن راست‌به‌چپ هم‌جهت با خواندن نمایش می‌دهد.</p>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="reverseArrowsToggle" role="switch" />
-              <span class="switch__track"></span>
-            </label>
-          </div>
-
-          <div class="divider"></div>
-
-          <div class="setting-row">
-            <div class="setting-copy">
-              <label for="autoDetectAllToggle" class="setting-label" data-i18n="autoDetectAllSites">اعمال روی همه سایت‌ها</label>
-              <p class="setting-hint is-warning" data-i18n="autoDetectWarning">روی هر سایتی که باز کنید فعال می‌شود. برای کنترل بیشتر، سایت‌ها را جدا اضافه کنید.</p>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="autoDetectAllToggle" role="switch" />
-              <span class="switch__track"></span>
-            </label>
-          </div>
+          <label class="switch">
+            <input type="checkbox" id="protectCodeToggle" role="switch" />
+            <span class="switch__track"></span>
+          </label>
         </div>
-      </details>
+
+        <div class="divider"></div>
+
+        <div class="setting-row">
+          <div class="setting-copy">
+            <label for="reverseArrowsToggle" class="setting-label" data-i18n="reverseArrows">برعکس کردن جهت فلش‌ها</label>
+            <p class="setting-hint" data-i18n="reverseArrowsHint">فلش‌های → و ← را در متن راست‌به‌چپ هم‌جهت با خواندن نمایش می‌دهد.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="reverseArrowsToggle" role="switch" />
+            <span class="switch__track"></span>
+          </label>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -371,21 +333,91 @@
             </div>
             <input type="range" id="siteFontSizeRange" min="85" max="130" step="5" value="100" />
           </div>
+          <div class="setting-row">
+            <label for="sitePinToggle" class="setting-label" data-i18n="pinThisSiteLabel">پین کردن در بالای فهرست سایت‌ها</label>
+            <label class="switch">
+              <input type="checkbox" id="sitePinToggle" role="switch" />
+              <span class="switch__track"></span>
+            </label>
+          </div>
           <button id="resetSiteConfigBtn" type="button" class="secondary-btn" data-i18n="resetSiteSettings">بازنشانی به پیش‌فرض</button>
         </div>
       </div>
 
       <!-- Report Issue Sub-view -->
-      <div id="reportBody" class="subview__section hidden">
-        <div class="card">
-          <p class="setting-hint" data-i18n="reportPanelDesc"></p>
-          <textarea id="diagnosticsBox" class="diag-box" rows="6" readonly></textarea>
-          <div id="previewWrapper" class="preview-wrap hidden">
-            <img id="previewImg" alt="Tab Preview" />
+      <div id="reportBody" class="subview__section report-view hidden">
+        <div class="rp-scroll">
+          <!-- Issue category -->
+          <div class="control-stack">
+            <label class="setting-label" for="rpCategory" data-i18n="reportCategoryLabel">نوع مشکل</label>
+            <select id="rpCategory" class="select-input">
+              <option value="wrong-direction" data-i18n="reportCatWrongDir">چپ‌چین و راست‌چین متن به‌هم ریخته</option>
+              <option value="code-math" data-i18n="reportCatCodeMath">کد یا فرمول ریاضی خراب شده</option>
+              <option value="font" data-i18n="reportCatFont">فونت یا اندازه متن مشکل دارد</option>
+              <option value="site-not-working" data-i18n="reportCatSiteNotWorking">اصلاً روی این سایت کار نمی‌کند</option>
+              <option value="other" data-i18n="reportCatOther">مشکل دیگر</option>
+            </select>
           </div>
-          <div class="modal-actions">
-            <button id="capturePreviewBtn" type="button" class="primary-btn" data-i18n="capturePreview">گرفتن اسکرین‌شات پیش‌نمایش</button>
-            <button id="copyDiagBtn" type="button" class="secondary-btn" data-i18n="copyDiagnostics">کپی مشخصات فنی</button>
+
+          <!-- Note -->
+          <div class="rp-note">
+            <textarea id="rpNote" rows="2" maxlength="500" data-i18n-placeholder="rpNotePlaceholder"></textarea>
+            <small id="rpCount" dir="ltr">0/500</small>
+          </div>
+
+          <!-- Collapsible contact -->
+          <button type="button" class="rp-link" id="rpContactToggle" aria-expanded="false" data-i18n="rpContactToggle">+ راه تماس برای پاسخ (اختیاری)</button>
+          <input id="rpContact" type="text" maxlength="120" dir="ltr" autocomplete="off" hidden data-i18n-placeholder="reportContactPlaceholder" />
+
+          <!-- Honeypot -->
+          <input id="rpWebsite" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp-field" />
+
+          <!-- Screenshot invite / preview card -->
+          <div class="rp-attach" id="rpAttach">
+            <button type="button" class="rp-attach__thumb" id="rpThumbBtn" data-i18n-aria-label="rpThumbAria" aria-label="بزرگ‌نمایی و پوشاندن بخش‌ها">
+              <span class="rp-attach__ph" id="rpShotPh" aria-hidden="true">📷</span>
+              <img id="rpShotImg" alt="Tab Preview" hidden />
+            </button>
+            <div class="rp-attach__text">
+              <strong id="rpShotTitle" data-i18n="rpShotInvite">اسکرین‌شات بفرستید؛ رفع مشکل خیلی سریع‌تر می‌شود.</strong>
+              <small id="rpShotSub" data-i18n="rpShotSub">قبل از ارسال می‌بینید و بخش‌های خصوصی را می‌پوشانید.</small>
+              <span class="rp-badge" id="rpShotBadge" hidden data-i18n="rpShotBadge">● فقط پیش‌نمایش · هنوز چیزی ارسال نشده</span>
+            </div>
+            <div class="rp-attach__btns">
+              <button type="button" class="secondary-btn btn--sm" id="capturePreviewBtn" data-i18n="capturePreview">گرفتن</button>
+              <button type="button" class="secondary-btn btn--sm" id="rpRedactBtn" hidden data-i18n="rpRedactBtn">پوشاندن</button>
+              <button type="button" class="icon-btn" id="rpShotRemove" hidden data-i18n-aria-label="reportRemoveShot" aria-label="حذف اسکرین‌شات">✕</button>
+            </div>
+            <input type="checkbox" id="rpShot" hidden />
+          </div>
+
+          <!-- Inspect exact text -->
+          <details class="rp-inspect">
+            <summary data-i18n="reportDetailsSummary">مشاهده دقیق متن ارسالی</summary>
+            <pre id="diagnosticsBox" dir="ltr"></pre>
+          </details>
+        </div>
+
+        <!-- Sticky bottom action bar -->
+        <div class="rp-actions">
+          <p class="rp-consent" data-i18n="rpConsentLine">با ارسال، مشخصات فنی، نام دامنه و اسکرین‌شات (در صورت انتخاب) فقط برای رفع مشکل فرستاده می‌شوند.</p>
+          <p id="rpStatus" class="rp-status" role="status" aria-live="polite"></p>
+          <button type="button" id="rpSend" class="primary-btn" data-i18n="sendReport">ارسال گزارش</button>
+          <button type="button" id="copyDiagBtn" class="secondary-btn btn--sm" data-i18n="copyDiagnostics">کپی</button>
+          <a href="#" id="rpGithub" class="secondary-btn btn--sm rp-gh-btn" data-i18n="openGithubIssue">GitHub ↗</a>
+        </div>
+
+        <!-- Inline redaction overlay editor -->
+        <div class="rp-editor" id="rpEditor" hidden>
+          <div class="rp-editor__canvas-wrap" id="rpCanvasWrap">
+            <canvas id="rpCanvas"></canvas>
+          </div>
+          <div class="rp-editor__bar">
+            <span data-i18n="rpRedactHint">روی بخش‌هایی که نمی‌خواهید دیده شوند بکشید.</span>
+            <button type="button" class="secondary-btn btn--sm" id="rpZoomToggle" aria-pressed="false" dir="ltr">2×</button>
+            <button type="button" class="secondary-btn btn--sm" id="rpUndo" data-i18n="rpUndo">بازگردانی</button>
+            <button type="button" class="secondary-btn btn--sm" id="rpEditCancel" data-i18n="rpEditCancel">لغو</button>
+            <button type="button" class="primary-btn btn--sm" id="rpEditDone" data-i18n="rpEditDone">تأیید</button>
           </div>
         </div>
       </div>
@@ -393,6 +425,11 @@
       <!-- About Sub-view -->
       <div id="aboutBody" class="subview__section hidden">
         <div class="card">
+          <div class="about-brand-row">
+            <img class="brand-logo" src="../icons/icon.svg" width="28" height="28" alt="" aria-hidden="true" />
+            <strong data-i18n="appName">RightFlow</strong>
+            <span id="versionBadge" class="version-badge" dir="ltr">v1.2.0</span>
+          </div>
           <div class="privacy-badge" data-i18n="aboutPrivacyNote"></div>
           <button id="openWelcomeBtn" type="button" class="primary-btn" data-i18n="openWelcomeGuide">باز کردن راهنما و تست زنده</button>
         </div>

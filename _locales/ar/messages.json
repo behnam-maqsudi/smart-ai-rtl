@@ -4,5 +4,8 @@
   },
   "extDescription": {
     "message": "محاذاة ذكية تلقائية من اليمين إلى اليسار (RTL) لـ ChatGPT وClaude وGemini وDeepSeek وجميع المواقع مع الحفاظ على الأكواد والمعادلات"
+  },
+  "contextMenuToggle": {
+    "message": "RightFlow: إضافة / تبديل هذا الموقع"
   }
 }

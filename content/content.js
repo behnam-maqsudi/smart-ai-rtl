@@ -27,7 +27,7 @@
 
   function resolveEffectiveConfig(settings) {
     const hostname = window.location.hostname.toLowerCase();
-    const matchedSite = config.matchSiteByHostname(hostname, settings.customSites);
+    const matchedSite = config.matchSiteByHostname(hostname, settings.customSites, window.location.href);
     const siteCfg =
       matchedSite && settings.siteConfigs && settings.siteConfigs[matchedSite.id]
         ? settings.siteConfigs[matchedSite.id]
@@ -87,6 +87,7 @@
     }
 
     const useFontScale = Boolean(effective.fontSize && effective.fontSize !== 100);
+    const fontScale = useFontScale ? effective.fontSize / 100 : 1;
     if (useFontScale) {
       html.setAttribute('data-ai-rtl-font-scale', 'true');
       html.style.setProperty('--ai-rtl-font-size', `${effective.fontSize}%`);
@@ -97,6 +98,17 @@
       if (currentSettings.reverseArrows && document.body) {
         detector.reverseArrowsInElement(document.body, engine.isInsideProtectedBlock);
       }
+      if (useFontScale) {
+        engine.start({
+          mode: 'full',
+          site,
+          reverseArrows: false,
+          protectCodeBlocks: Boolean(currentSettings.protectCodeBlocks),
+          useCustomFont,
+          useFontScale,
+          fontScale
+        });
+      }
       return;
     }
 
@@ -106,7 +118,8 @@
       reverseArrows: Boolean(currentSettings.reverseArrows),
       protectCodeBlocks: Boolean(currentSettings.protectCodeBlocks),
       useCustomFont,
-      useFontScale
+      useFontScale,
+      fontScale
     });
   }
 
@@ -118,7 +131,11 @@
 
   function handleInputEvent(e) {
     if (activeMode !== 'smart' && activeMode !== 'auto') return;
-    engine.handleInput(e.target);
+    const target = e.target;
+    if (target && target.tagName === 'INPUT' && !/^(text|search)$/i.test(target.type || 'text')) {
+      return;
+    }
+    engine.handleInput(target);
   }
 
   async function loadAndApplySettings() {
@@ -130,7 +147,18 @@
     }
   }
 
-  const POPUP_ONLY_KEYS = new Set(['language', 'theme', 'showCurrentSiteFirst']);
+  const RELEVANT_PAGE_KEYS = new Set([
+    'enabled',
+    'autoDetectAllSites',
+    'algorithm',
+    'reverseArrows',
+    'protectCodeBlocks',
+    'fontFamily',
+    'fontSize',
+    'siteStates',
+    'siteConfigs',
+    'customSites'
+  ]);
 
   function init() {
     document.addEventListener('input', handleInputEvent, true);
@@ -146,10 +174,15 @@
 
     loadAndApplySettings();
 
+    if (typeof navigation !== 'undefined' && navigation.addEventListener) {
+      navigation.addEventListener('navigatesuccess', loadAndApplySettings);
+    }
+    window.addEventListener('popstate', loadAndApplySettings);
+
     if (api.storage && api.storage.onChanged) {
       api.storage.onChanged.addListener((changes, area) => {
         if (area !== 'local') return;
-        if (changes && Object.keys(changes).every((k) => POPUP_ONLY_KEYS.has(k))) {
+        if (!changes || !Object.keys(changes).some((k) => RELEVANT_PAGE_KEYS.has(k))) {
           return;
         }
         loadAndApplySettings();

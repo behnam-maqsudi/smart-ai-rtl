@@ -11,7 +11,7 @@
   const LEAF_SELECTOR = 'div, span, a';
   const INPUT_SELECTOR = 'textarea, input[type="text"], input[type="search"], [contenteditable="true"]';
   const BASE_PROTECTED_SELECTOR =
-    'pre, code, [data-code-block="true"], .katex, .MathJax, [data-d-component="math"], .cm-editor, .monaco-editor, svg';
+    'pre, code, [data-code-block="true"], .katex, .MathJax, .math-inline, .math-block, [data-math], [data-d-component="math"], .cm-editor, .monaco-editor, svg';
   const PLAINTEXT_LANG_RE = /\blanguage-(?:plaintext|text|txt|plain)\b/i;
   const CODE_LANG_RE = /\blanguage-([a-z0-9_+-]+)\b/i;
   const PLAINTEXT_LABEL_RE = /^(?:plain\s*text|plaintext|text|txt)$/i;
@@ -22,11 +22,14 @@
     let pendingEditors = new Set();
     let flushTimer = null;
     let isInternalMutating = false;
+    const baseFontSizes = new WeakMap();
     let activeOptions = {
       mode: 'smart',
       reverseArrows: true,
       protectCodeBlocks: true,
       useCustomFont: false,
+      useFontScale: false,
+      fontScale: 1,
       blockSelector: BASE_BLOCK_SELECTOR,
       protectedSelector: BASE_PROTECTED_SELECTOR,
       editableSelector: '[contenteditable="true"]'
@@ -34,6 +37,52 @@
 
     const detector = () => root.AIRTL.detector;
     const editorRtl = () => root.AIRTL.editorRtl;
+
+    function hasScaleableBlockChild(el) {
+      for (let i = 0; i < el.children.length; i++) {
+        const child = el.children[i];
+        if (BLOCK_TAGS.has(child.tagName)) return true;
+        if (child.classList && child.classList.contains('whitespace-pre-wrap')) return true;
+      }
+      return false;
+    }
+
+    function applyFontScale(el) {
+      if (!activeOptions.useFontScale || activeOptions.fontScale === 1) return;
+      if (!el || el.nodeType !== 1) return;
+      if (el.closest && el.closest('nav, aside, button, [contenteditable="true"]')) return;
+      if (el.parentElement && el.parentElement.closest && el.parentElement.closest('[data-ai-rtl-scaled="true"]')) {
+        return;
+      }
+      if (isInsideProtectedBlock(el)) return;
+      if (hasScaleableBlockChild(el)) return;
+
+      const nestedScaled = el.querySelectorAll('[data-ai-rtl-scaled="true"]');
+      for (let i = 0; i < nestedScaled.length; i++) {
+        removeFontScale(nestedScaled[i]);
+      }
+
+      let base = baseFontSizes.get(el);
+      if (!base) {
+        const computed = parseFloat(getComputedStyle(el).fontSize);
+        if (!Number.isFinite(computed) || computed <= 0) return;
+        base = computed;
+        baseFontSizes.set(el, base);
+      }
+      const targetPx = Math.round(base * activeOptions.fontScale * 100) / 100;
+      el.style.setProperty('--ai-rtl-item-fs', `${targetPx}px`);
+      if (el.getAttribute('data-ai-rtl-scaled') !== 'true') {
+        el.setAttribute('data-ai-rtl-scaled', 'true');
+      }
+    }
+
+    function removeFontScale(el) {
+      if (!el || el.nodeType !== 1) return;
+      if (el.hasAttribute('data-ai-rtl-scaled')) {
+        el.removeAttribute('data-ai-rtl-scaled');
+      }
+      el.style.removeProperty('--ai-rtl-item-fs');
+    }
 
     function isInsideProtectedBlock(el) {
       if (!el || !el.closest) return false;
@@ -84,6 +133,12 @@
       if (hasBlockChild(el)) return false;
       if (hasDirectNonEmptyText(el)) return true;
       if (el.children.length === 0) return false;
+      if (
+        el.querySelector &&
+        el.querySelector('p, div, h1, h2, h3, h4, h5, h6, ul, ol, li, blockquote, pre, table')
+      ) {
+        return false;
+      }
       if (!el.textContent || el.textContent.trim().length === 0) return false;
       if (isBlockLikeDisplay(el) && !hasBlockLikeChild(el)) {
         return true;
@@ -139,7 +194,7 @@
     }
 
     function splitMixedLinesIfNeeded(el) {
-      if (!el || el.hasAttribute('data-ai-rtl-lines')) return false;
+      if (!el) return false;
       if (el.isContentEditable || el.closest('[contenteditable="true"], textarea, input') || isInsideProtectedBlock(el)) {
         return false;
       }
@@ -150,42 +205,34 @@
       if (!raw.includes('\n') && !el.querySelector('br')) return false;
 
       const det = detector();
-      const lines = [{ nodes: [], text: '', sep: null }];
-      const pushNewLine = (sep) => lines.push({ nodes: [], text: '', sep });
-
+      const lines = [''];
       for (let i = 0; i < el.childNodes.length; i++) {
         const child = el.childNodes[i];
         if (child.nodeType === 3) {
           const parts = (child.nodeValue || '').split('\n');
           for (let p = 0; p < parts.length; p++) {
-            if (p > 0) pushNewLine('nl');
-            if (parts[p].length > 0) {
-              const cur = lines[lines.length - 1];
-              cur.nodes.push(document.createTextNode(parts[p]));
-              cur.text += parts[p];
-            }
+            if (p > 0) lines.push('');
+            lines[lines.length - 1] += parts[p];
           }
         } else if (child.nodeType === 1) {
           if (child.tagName === 'BR') {
-            pushNewLine('br');
-          } else {
-            const cur = lines[lines.length - 1];
-            cur.nodes.push(child);
-            if (!det.SKIP_TAGS.has(child.tagName)) {
-              cur.text += ' ' + (child.textContent || '');
+            lines.push('');
+          } else if (!det.SKIP_TAGS.has(child.tagName)) {
+            const subParts = (child.textContent || '').split('\n');
+            for (let p = 0; p < subParts.length; p++) {
+              if (p > 0) lines.push('');
+              if (subParts[p]) lines[lines.length - 1] += ' ' + subParts[p];
             }
           }
         }
       }
-
-      const lineDirs = new Array(lines.length);
       let hasRtlLine = false;
       let hasPureLtrLine = false;
       let rtlLinesCount = 0;
       let ltrLinesCount = 0;
+
       for (let i = 0; i < lines.length; i++) {
-        const dir = det.detectDirection(lines[i].text);
-        lineDirs[i] = dir;
+        const dir = det.detectDirection(lines[i]);
         if (dir === 'rtl') {
           hasRtlLine = true;
           rtlLinesCount++;
@@ -195,45 +242,28 @@
         }
       }
 
-      if (!hasRtlLine || !hasPureLtrLine) return false;
+      if (!hasRtlLine || !hasPureLtrLine) {
+        if (el.hasAttribute('data-ai-rtl-mixed-lines')) {
+          el.removeAttribute('data-ai-rtl-mixed-lines');
+        }
+        return false;
+      }
 
       const blockFallbackDir =
         det.detectDirection(det.getDirectTextWithoutCode(el)) ||
         (rtlLinesCount >= ltrLinesCount ? 'rtl' : 'ltr');
 
-      const frag = document.createDocumentFragment();
-
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        const span = document.createElement('span');
-        span.className = 'ai-rtl-line';
-        const dir = lineDirs[i] || blockFallbackDir;
-        span.setAttribute('data-ai-rtl', dir);
-        span.setAttribute('dir', dir);
-        if (line.sep) {
-          span.setAttribute('data-ai-rtl-sep', line.sep);
-        }
-        if (line.nodes.length === 0) {
-          const emptyBr = document.createElement('br');
-          emptyBr.setAttribute('data-ai-rtl-empty-br', 'true');
-          span.appendChild(emptyBr);
-        } else {
-          for (let j = 0; j < line.nodes.length; j++) {
-            span.appendChild(line.nodes[j]);
-          }
-          if (dir === 'rtl' && activeOptions.reverseArrows) {
-            det.reverseArrowsInElement(span, isInsideProtectedBlock);
-          }
-        }
-        frag.appendChild(span);
+      if (el.getAttribute('data-ai-rtl-mixed-lines') !== blockFallbackDir) {
+        el.setAttribute('data-ai-rtl-mixed-lines', blockFallbackDir);
       }
-
-      isInternalMutating = true;
-      try {
-        el.setAttribute('data-ai-rtl-lines', 'true');
-        el.replaceChildren(frag);
-      } finally {
-        isInternalMutating = false;
+      if (blockFallbackDir === 'rtl') {
+        if (activeOptions.reverseArrows) {
+          det.reverseArrowsInElement(el, isInsideProtectedBlock);
+        }
+        applyFontScale(el);
+      } else {
+        det.restoreArrowsInElement(el);
+        removeFontScale(el);
       }
       return true;
     }
@@ -259,6 +289,16 @@
         if (!el.hasAttribute('dir')) {
           el.setAttribute('dir', 'auto');
           el.setAttribute('data-ai-rtl-added-dir', 'true');
+        }
+        if (activeOptions.useFontScale && det.hasRtlChar(det.getDirectTextWithoutCode(el))) {
+          applyFontScale(el);
+        }
+        return;
+      }
+
+      if (activeOptions.mode === 'full') {
+        if (activeOptions.useFontScale && det.hasRtlChar(det.getDirectTextWithoutCode(el))) {
+          applyFontScale(el);
         }
         return;
       }
@@ -333,11 +373,13 @@
         if (!inEditable && activeOptions.reverseArrows) {
           det.reverseArrowsInElement(el, isInsideProtectedBlock);
         }
+        applyFontScale(el);
       } else if (dir === 'ltr') {
         if (el.getAttribute('data-ai-rtl') !== 'ltr') {
           el.setAttribute('data-ai-rtl', 'ltr');
         }
         el.removeAttribute('data-ai-rtl-keep-align');
+        removeFontScale(el);
         if (el.getAttribute('dir') === 'auto') {
           el.setAttribute('data-ai-rtl-orig-dir', 'auto');
           el.setAttribute('dir', 'ltr');
@@ -350,6 +392,7 @@
           el.removeAttribute('data-ai-rtl');
         }
         el.removeAttribute('data-ai-rtl-keep-align');
+        removeFontScale(el);
         if (el.hasAttribute('data-ai-rtl-orig-dir')) {
           el.setAttribute('dir', el.getAttribute('data-ai-rtl-orig-dir'));
           el.removeAttribute('data-ai-rtl-orig-dir');
@@ -464,13 +507,11 @@
     }
 
     function deduplicateRoots(roots) {
+      const set = new Set(roots);
       return roots.filter((candidate) => {
-        if (!document.contains(candidate)) return false;
-        for (let i = 0; i < roots.length; i++) {
-          const other = roots[i];
-          if (other !== candidate && document.contains(other) && other.contains(candidate)) {
-            return false;
-          }
+        if (!candidate || !candidate.isConnected) return false;
+        for (let p = candidate.parentElement; p; p = p.parentElement) {
+          if (set.has(p)) return false;
         }
         return true;
       });
@@ -608,6 +649,7 @@
           }
         }
       } finally {
+        if (observer) observer.takeRecords();
         isInternalMutating = false;
       }
 
@@ -622,12 +664,15 @@
         addedDirEls[i].removeAttribute('data-ai-rtl-added-dir');
       }
 
-      const marked = document.querySelectorAll('[data-ai-rtl], [data-ai-rtl-has-rtl]');
+      const marked = document.querySelectorAll('[data-ai-rtl], [data-ai-rtl-has-rtl], [data-ai-rtl-scaled], [data-ai-rtl-mixed-lines]');
       for (let i = 0; i < marked.length; i++) {
         marked[i].removeAttribute('data-ai-rtl');
         marked[i].removeAttribute('data-ai-rtl-has-rtl');
         marked[i].removeAttribute('data-ai-rtl-add-border');
         marked[i].removeAttribute('data-ai-rtl-keep-align');
+        marked[i].removeAttribute('data-ai-rtl-scaled');
+        marked[i].removeAttribute('data-ai-rtl-mixed-lines');
+        marked[i].style.removeProperty('--ai-rtl-item-fs');
         if (marked[i].hasAttribute('data-ai-rtl-orig-dir')) {
           marked[i].setAttribute('dir', marked[i].getAttribute('data-ai-rtl-orig-dir'));
           marked[i].removeAttribute('data-ai-rtl-orig-dir');
@@ -651,6 +696,7 @@
         protectCodeBlocks: options && options.protectCodeBlocks !== undefined ? Boolean(options.protectCodeBlocks) : true,
         useCustomFont: Boolean(options && options.useCustomFont),
         useFontScale: Boolean(options && options.useFontScale),
+        fontScale: (options && options.fontScale) || 1,
         blockSelector:
           extraBlocks && extraBlocks.length
             ? `${BASE_BLOCK_SELECTOR}, ${extraBlocks.join(', ')}`

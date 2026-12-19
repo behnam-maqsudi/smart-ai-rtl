@@ -4,5 +4,8 @@
   },
   "extDescription": {
     "message": "راست‌چین هوشمند فارسی، عربی و RTL برای ChatGPT، Claude، Gemini، DeepSeek و همه وب‌سایت‌ها با حفظ چپ‌چین کد و فرمول‌ها"
+  },
+  "contextMenuToggle": {
+    "message": "RightFlow: افزودن / تغییر وضعیت این سایت"
   }
 }

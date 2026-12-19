@@ -57,14 +57,12 @@ html[lang="en"] body {
 }
 
 .brand__mark {
-  display: grid;
-  place-items: center;
+  display: block;
   inline-size: 34px;
   block-size: 34px;
   border-radius: var(--r-sm);
-  background: var(--brand-grad);
-  color: #ffffff;
-  box-shadow: var(--shadow-1), inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  flex: none;
+  box-shadow: var(--shadow-1);
 }
 
 .brand__name {

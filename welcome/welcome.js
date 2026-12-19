@@ -421,12 +421,12 @@
     loadPreset('mixed');
     applyLang('fa');
     applyPalette('ink');
-    applyTheme('dark');
+    applyTheme('auto');
 
     if (api && api.hasNativeBrowserNamespace()) {
       const ns = api.getNamespace();
       if (ns && ns.storage && ns.storage.local) {
-        api.callAsync(ns.storage.local, 'get', [{ language: 'fa', theme: 'dark', palette: 'ink' }])
+        api.callAsync(ns.storage.local, 'get', [{ language: 'fa', theme: 'auto', palette: 'ink' }])
           .then((res) => {
             if (res && res.language) applyLang(res.language);
             if (res && res.palette) applyPalette(res.palette);
