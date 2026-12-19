@@ -64,6 +64,34 @@ function cleanText(value, maxLen) {
     .slice(0, maxLen);
 }
 
+async function readBoundedBody(req, maxBytes) {
+  if (!req.body) return new Uint8Array(0);
+  const reader = req.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return out;
+}
+
 function detectImageType(bytes) {
   if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
     return { ext: "jpg", mime: "image/jpeg" };
@@ -124,9 +152,12 @@ export default {
       return jsonReply({ ok: false, error: "server_not_configured" }, 500, origin);
     }
 
-    const contentLength = Number(req.headers.get("Content-Length") || 0);
-    if (!contentLength || contentLength > MAX_BODY) {
-      return jsonReply({ ok: false, error: "too_large" }, 413, origin);
+    const contentLengthHeader = req.headers.get("Content-Length");
+    if (contentLengthHeader !== null) {
+      const declared = Number(contentLengthHeader);
+      if (!Number.isFinite(declared) || declared > MAX_BODY) {
+        return jsonReply({ ok: false, error: "too_large" }, 413, origin);
+      }
     }
 
     const ip = req.headers.get("CF-Connecting-IP") || "unknown";
@@ -139,9 +170,15 @@ export default {
       return jsonReply({ ok: false, error: "rate_limited" }, 429, origin);
     }
 
+    const rawBody = await readBoundedBody(req, MAX_BODY);
+    if (!rawBody) {
+      return jsonReply({ ok: false, error: "too_large" }, 413, origin);
+    }
+
     let formData;
     try {
-      formData = await req.formData();
+      const contentType = req.headers.get("Content-Type") || "";
+      formData = await new Response(rawBody, { headers: { "Content-Type": contentType } }).formData();
     } catch {
       return jsonReply({ ok: false, error: "bad_request" }, 400, origin);
     }

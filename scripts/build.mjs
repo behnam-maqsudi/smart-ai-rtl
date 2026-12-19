@@ -80,5 +80,11 @@ buildTarget('chromium', (m) => {
   if (m.background && m.background.scripts) {
     delete m.background.scripts;
   }
+  if (Array.isArray(m.web_accessible_resources)) {
+    m.web_accessible_resources = m.web_accessible_resources.map((entry) => ({
+      ...entry,
+      use_dynamic_url: true
+    }));
+  }
   return m;
 });

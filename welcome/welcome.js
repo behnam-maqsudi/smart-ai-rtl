@@ -32,7 +32,7 @@
       presetCodeBtn: 'کد',
       presetMathBtn: 'فرمول',
       resetSandboxBtn: 'بازنشانی نمونه',
-      privacyNote: 'صددرصد آفلاین و محلی — هیچ متنی از مرورگر شما خارج نمی‌شود.',
+      privacyNote: 'متن صفحات شما هرگز جایی فرستاده نمی‌شود؛ فقط گزارش خطایی که خودتان ارسال کنید خارج می‌شود.',
       f1Title: 'تشخیص هوشمند خط‌به‌خط',
       f1Desc: 'هر پاراگراف و خط با توجه به زبان غالب خودش راست‌چین یا چپ‌چین می‌شود تا متن‌های دوزبانه خوانا بمانند.',
       f2Title: 'حفاظت از کد و فرمول',
@@ -58,7 +58,7 @@
       presetCodeBtn: 'كود',
       presetMathBtn: 'معادلات',
       resetSandboxBtn: 'إعادة ضبط المثال',
-      privacyNote: 'محلي بالكامل — لا يغادر أي نص متصفحك إطلاقاً.',
+      privacyNote: 'لا يغادر نص صفحاتك متصفحك أبداً؛ فقط البلاغات التي ترسلها يدوياً هي التي تُرسل.',
       f1Title: 'كشف ذكي لكل سطر',
       f1Desc: 'يُضبط اتجاه كل فقرة وسطر حسب لغته الغالبة لتبقى النصوص ثنائية اللغة واضحة ومرتبة.',
       f2Title: 'حماية الأكواد والمعادلات',
@@ -84,7 +84,7 @@
       presetCodeBtn: 'Code',
       presetMathBtn: 'Math',
       resetSandboxBtn: 'Reset Sample',
-      privacyNote: '100% local & offline — zero text ever leaves your browser.',
+      privacyNote: 'RightFlow never sends the pages you read anywhere. Only reports you send manually leave your device.',
       f1Title: 'Smart Per-Line Detection',
       f1Desc: 'Every paragraph and line aligns to its dominant language so bilingual chats stay effortlessly readable.',
       f2Title: 'Code & Math Protection',
@@ -353,17 +353,20 @@
     updateModeBadge();
   }
 
+  function savePrefs(patch) {
+    if (!api || !api.getNamespace || !api.callAsync) return;
+    const ns = api.getNamespace();
+    if (ns && ns.storage && ns.storage.local) {
+      api.callAsync(ns.storage.local, 'set', patch).catch(() => {});
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.pill-btn[data-lang]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const lang = btn.dataset.lang;
         applyLang(lang);
-        if (api && api.hasNativeBrowserNamespace()) {
-          const ns = api.getNamespace();
-          if (ns && ns.storage && ns.storage.local) {
-            api.callAsync(ns.storage.local, 'set', [{ language: lang }]).catch(() => {});
-          }
-        }
+        savePrefs({ language: lang });
       });
     });
 
@@ -372,12 +375,7 @@
       themeBtn.addEventListener('click', () => {
         const next = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
         applyTheme(next);
-        if (api && api.hasNativeBrowserNamespace()) {
-          const ns = api.getNamespace();
-          if (ns && ns.storage && ns.storage.local) {
-            api.callAsync(ns.storage.local, 'set', [{ theme: next }]).catch(() => {});
-          }
-        }
+        savePrefs({ theme: next });
       });
     }
 
@@ -409,12 +407,7 @@
       btn.addEventListener('click', () => {
         const pal = btn.dataset.paletteOpt;
         applyPalette(pal);
-        if (api && api.hasNativeBrowserNamespace()) {
-          const ns = api.getNamespace();
-          if (ns && ns.storage && ns.storage.local) {
-            api.callAsync(ns.storage.local, 'set', [{ palette: pal }]).catch(() => {});
-          }
-        }
+        savePrefs({ palette: pal });
       });
     });
 
@@ -423,10 +416,10 @@
     applyPalette('ink');
     applyTheme('auto');
 
-    if (api && api.hasNativeBrowserNamespace()) {
+    if (api && api.getNamespace && api.callAsync) {
       const ns = api.getNamespace();
       if (ns && ns.storage && ns.storage.local) {
-        api.callAsync(ns.storage.local, 'get', [{ language: 'fa', theme: 'auto', palette: 'ink' }])
+        api.callAsync(ns.storage.local, 'get', { language: 'fa', theme: 'auto', palette: 'ink' })
           .then((res) => {
             if (res && res.language) applyLang(res.language);
             if (res && res.palette) applyPalette(res.palette);

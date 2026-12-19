@@ -13,7 +13,8 @@
         "optional": [
           "technicalAndInteraction",
           "browsingActivity",
-          "websiteContent"
+          "websiteContent",
+          "personallyIdentifyingInfo"
         ]
       }
     },

@@ -760,7 +760,7 @@
     } catch (_) {}
   }
 
-  async function ensureDataConsent(withShot) {
+  async function ensureDataConsent({ withShot, hasContact }) {
     if (!hasNativeBrowserNamespace() || !api.permissions || !api.permissions.request) {
       return true;
     }
@@ -771,18 +771,22 @@
     if (withShot) {
       types.push('websiteContent');
     }
+    if (hasContact) {
+      types.push('personallyIdentifyingInfo');
+    }
     try {
       const granted = await callAsync(api.permissions, 'contains', { data_collection: types });
       if (granted) return true;
       return Boolean(await callAsync(api.permissions, 'request', { data_collection: types }));
     } catch (_) {
-      return true;
+      return false;
     }
   }
 
   async function sendBugReport() {
     const dict = I18N[getLang()];
     const note = els.rpNote ? els.rpNote.value.trim() : '';
+    const contact = els.rpContact ? els.rpContact.value.trim() : '';
     const diagnostics = els.diagnosticsBox ? els.diagnosticsBox.textContent.trim() : '';
     if (note.length < 3 && !diagnostics) {
       setReportStatus(dict.reportEmptyError, 'error');
@@ -790,7 +794,7 @@
     }
 
     const withShot = Boolean(els.rpShot && els.rpShot.checked && shotBlob);
-    if (!(await ensureDataConsent(withShot))) {
+    if (!(await ensureDataConsent({ withShot, hasContact: Boolean(contact) }))) {
       setReportStatus(dict.reportConsentDenied, 'error');
       return;
     }
@@ -803,7 +807,7 @@
 
     const formData = new FormData();
     formData.set('note', note);
-    formData.set('contact', els.rpContact ? els.rpContact.value.trim() : '');
+    formData.set('contact', contact);
     formData.set('category', els.rpCategory ? els.rpCategory.value : 'other');
     formData.set('lang', getLang());
     formData.set('version', getManifestVersion());
